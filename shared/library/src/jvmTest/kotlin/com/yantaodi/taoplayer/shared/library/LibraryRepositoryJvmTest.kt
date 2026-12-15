@@ -169,7 +169,10 @@ class LibraryRepositoryJvmTest {
     fun noUsbNoLocalPermissionFallsBackToDemo() = runBlocking {
         repo.initialize { demo }
         until("demo published") { repo.libraryTracks.value == demo }
-        assertEquals(StorageSourceType.BUILT_IN_DEMO, repo.storageStatus.value.activeSource)
+        // The status event follows the published library, on the IO dispatcher
+        until("demo is the active source") {
+            repo.storageStatus.value.activeSource == StorageSourceType.BUILT_IN_DEMO
+        }
         assertFalse(repo.libraryAutoplayAllowed.value)
         assertNull(repo.startupRestorePending.value)
     }
@@ -277,7 +280,10 @@ class LibraryRepositoryJvmTest {
         usb.drives.clear()
         repo.onUsbDeviceDetached(Drive(7))
         until("local fallback") { repo.libraryTracks.value == local.tracks }
-        assertEquals(StorageSourceType.LOCAL_MEDIA_STORE, repo.storageStatus.value.activeSource)
+        // The status event follows the published library, on the IO dispatcher
+        until("local music is the active source") {
+            repo.storageStatus.value.activeSource == StorageSourceType.LOCAL_MEDIA_STORE
+        }
         assertNull(usb.mounted)
     }
 
