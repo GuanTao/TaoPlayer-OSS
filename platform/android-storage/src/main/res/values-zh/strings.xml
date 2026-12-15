@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="storage_usb_device">USB 存储设备</string>
+    <string name="storage_usb_handshaking">检测到 USB 设备，正在握手…</string>
+    <string name="storage_usb_allow_prompt">请在车机弹窗中允许 TaoPlayer 访问 USB 音乐设备</string>
+    <string name="storage_usb_permission_denied">未获得 USB 访问授权，点击「重新授权」或重新插拔 U 盘</string>
+    <string name="storage_usb_mounting">正在挂载 FAT32 分区…</string>
+    <string name="storage_usb_mounted_scanning">已挂载 %1$s，正在扫描音频文件…</string>
+    <string name="storage_exfat_guidance">当前 U 盘可能为 exFAT 或 NTFS 格式。为保证跨车机绝对稳定且零系统权限依赖，USB 直连主通道推荐 FAT32 格式；若您的车机支持系统挂载，也可尝试切换至「车机本地存储」扫描。</string>
+    <string name="storage_rescanning">正在重新扫描曲库，播放不受影响…</string>
+    <string name="storage_usb_not_inserted">未插入 USB</string>
+    <string name="storage_usb_detached">USB 设备已安全断开，断点进度已保存</string>
+    <string name="storage_local_library">车机本地存储</string>
+    <string name="storage_demo_default">未检测到外部音频，当前播放内置高保真试听音轨</string>
+    <string name="storage_task_error">存储任务异常：%1$s</string>
+    <string name="storage_usb_waiting_permission_demo">检测到 USB 设备，等待授权（当前播放内置试听音轨）</string>
+    <string name="storage_usb_not_found">未检测到已连接的 USB 存储设备</string>
+    <string name="storage_need_audio_permission">请先授予音频存储权限以扫描车机本地音乐</string>
+    <string name="storage_local_empty">车机本地存储暂未发现音频文件，已保持试听音轨</string>
+    <string name="storage_switched_to_demo">已切换至内置高保真合成试听音轨</string>
+    <string name="storage_unsupported_fs">不支持的 USB 文件系统</string>
+    <string name="storage_usb_mount_failed">USB 挂载失败，请重试</string>
+    <string name="storage_scan_interrupted">扫描中断：%1$s</string>
+    <string name="storage_usb_removed_demo">USB 已安全移除，已切换至内置试听音轨</string>
+    <string name="storage_cannot_request_usb_permission">无法请求 USB 访问授权，请重新插拔 U 盘</string>
+    <plurals name="storage_usb_loaded_from_cache">
+        <item quantity="other">已秒加载缓存 %d 首，后台增量校对中…</item>
+    </plurals>
+    <plurals name="storage_indexing">
+        <item quantity="other">正在索引曲库：已发现 %d 首音频</item>
+    </plurals>
+    <plurals name="storage_usb_ready">
+        <item quantity="other">已就绪 · 共 %d 首音频</item>
+    </plurals>
+    <plurals name="storage_local_ready">
+        <item quantity="other">本地存储已就绪 · %d 首音频</item>
+    </plurals>
+    <string name="model_untitled_track">未命名曲目</string>
+    <string name="model_unknown_artist">未知艺术家</string>
+    <string name="model_uncategorized_genre">未分类</string>
+    <string name="model_built_in_library">内置试听空间</string>
+</resources>

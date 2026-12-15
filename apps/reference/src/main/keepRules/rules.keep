@@ -1,0 +1,15 @@
+# Reference app R8 keep rules
+
+# Optional AAOS platform library accessed via reflection in CarUxRestrictionsObserver
+-dontwarn android.car.**
+
+# Car App Library host components
+-keep class com.yantaodi.taoplayer.core.playback.TaoMediaLibraryService { *; }
+-keep class com.yantaodi.taoplayer.feature.cartemplates.TaoCarAppService { *; }
+-keep class com.yantaodi.taoplayer.feature.cartemplates.TaoCarSession { *; }
+-keep class androidx.car.app.activity.CarAppActivity { *; }
+
+# libaums USB Mass Storage SCSI/FAT32 classes loaded via reflection/SPI
+-keep class me.jahnen.libaums.core.fs.** { *; }
+-keep class me.jahnen.libaums.core.partition.** { *; }
+-keep class me.jahnen.libaums.core.driver.** { *; }

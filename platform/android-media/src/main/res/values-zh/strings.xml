@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mode_shuffle_on">随机播放：开</string>
+    <string name="mode_shuffle_off">随机播放：关</string>
+    <string name="mode_repeat_one">单曲循环</string>
+    <string name="mode_repeat_off">循环：关</string>
+    <string name="mode_repeat_all">列表循环</string>
+    <string name="browse_tab_folders">文件夹</string>
+    <string name="browse_tab_all_tracks">全部曲目</string>
+    <string name="browse_tab_genres">曲风</string>
+    <string name="browse_root_folder">根目录</string>
+    <string name="playback_startup_play_held">正在恢复曲库，就绪后自动播放</string>
+    <string name="playback_usb_removed">USB 设备已移除，已保存断点位置</string>
+    <string name="playback_autoplay_cancelled">已取消自动播放</string>
+    <string name="playback_usb_lost">USB 设备连接中断，已暂停并保存断点位置</string>
+    <string name="playback_decode_skipped">解码异常已自动跳过：%1$s</string>
+</resources>

@@ -1,0 +1,68 @@
+TaoPlayer includes the following open source software.
+
+========================================================================
+FFmpeg 7.1.1
+https://ffmpeg.org
+License: GNU Lesser General Public License, version 2.1 or later (LGPL 2.1+)
+------------------------------------------------------------------------
+TaoPlayer uses libavcodec, libavutil and libswresample from FFmpeg n7.1.1,
+unmodified, built as separate shared libraries (libavcodec.so,
+libavutil.so, libswresample.so) and dynamically linked, so they can be
+replaced with your own build. Only LGPL code is enabled (no --enable-gpl,
+no --enable-nonfree). Enabled decoders: alac, ape, wmav1, wmav2, wmapro,
+wmalossless, mp3, flac, vorbis, opus.
+
+FFmpeg source code for this version:
+  https://github.com/FFmpeg/FFmpeg/tree/n7.1.1
+  https://ffmpeg.org/releases/ffmpeg-7.1.1.tar.xz
+
+The exact configure options and the build script are in
+codec/ffmpeg-android/build_ffmpeg.sh of the TaoPlayer source code (see below).
+
+The APE and WMA (ASF) extractors in TaoPlayer (ApeExtractor, AsfExtractor)
+are ports of FFmpeg's libavformat/ape.c and libavformat/asfdec_f.c and are
+licensed under the LGPL 2.1+ as well.
+
+TaoPlayer source code for the LGPL parts (the two extractors, the FFmpeg
+JNI glue and build_ffmpeg.sh):
+  https://github.com/GuanTao/TaoPlayer-OSS/tree/main/codec/ffmpeg-android
+
+The full text of the LGPL 2.1 follows the Apache License below.
+
+========================================================================
+Licensed under the Apache License, Version 2.0
+------------------------------------------------------------------------
+AndroidX / Android Jetpack, including:
+  Jetpack Compose, Activity, AppCompat, Core, Lifecycle, DataStore,
+  Palette, Media, Media3 (ExoPlayer, Session), Android for Cars App
+  Library
+  Copyright The Android Open Source Project
+  https://developer.android.com/jetpack
+
+Media3 FFmpeg decoder extension (libraries/decoder_ffmpeg), modified
+  Copyright The Android Open Source Project
+  https://github.com/androidx/media
+  Modified by TaoPlayer: decoder parameters for APE / WMA, output buffer
+  growth fix, partial frame output on decode errors, FFmpeg log output.
+
+Material Components for Android
+  Copyright Google LLC
+  https://github.com/material-components/material-components-android
+
+Guava
+  Copyright The Guava Authors
+  https://github.com/google/guava
+
+Kotlin standard library
+  Copyright JetBrains s.r.o. and Kotlin Programming Language contributors
+  https://github.com/JetBrains/kotlin
+
+kotlinx.coroutines
+  Copyright JetBrains s.r.o. and Kotlin Programming Language contributors
+  https://github.com/Kotlin/kotlinx.coroutines
+
+libaums
+  Copyright Magnus Jahnen
+  https://github.com/magnusja/libaums
+
+The full text of the Apache License 2.0 follows.

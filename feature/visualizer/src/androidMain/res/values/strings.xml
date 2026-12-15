@@ -1,0 +1,6 @@
+<resources>
+    <!-- Shown by VisualizerHostActivity (Android only) -->
+    <!-- %1$s: the app's name -->
+    <string name="audio_permission_blocked">Allow %1$s to access music and audio in Settings → Permissions</string>
+    <string name="audio_permission_denied">Music and audio access not granted. The current library keeps playing</string>
+</resources>

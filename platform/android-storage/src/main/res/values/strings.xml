@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="storage_usb_device">USB storage</string>
+    <string name="storage_usb_handshaking">USB device found, connecting…</string>
+    <string name="storage_usb_allow_prompt">Allow TaoPlayer to access the USB music drive in the system dialog</string>
+    <string name="storage_usb_permission_denied">USB access was not granted. Tap to try again, or unplug and reconnect the drive</string>
+    <string name="storage_usb_mounting">Mounting the FAT32 partition…</string>
+    <string name="storage_usb_mounted_scanning">%1$s mounted, scanning for audio files…</string>
+    <string name="storage_exfat_guidance">This drive may be formatted as exFAT or NTFS. For reliable playback on every car, TaoPlayer reads USB drives directly and needs FAT32. If your car mounts the drive itself, you can also try \"Car local storage\".</string>
+    <string name="storage_rescanning">Rescanning the library. Playback continues…</string>
+    <string name="storage_usb_not_inserted">No USB drive</string>
+    <string name="storage_usb_detached">USB drive removed. Your place is saved</string>
+    <string name="storage_local_library">Car local storage</string>
+    <string name="storage_demo_default">No music found on external storage. Playing the built-in demo tracks</string>
+    <string name="storage_task_error">Storage error: %1$s</string>
+    <string name="storage_usb_waiting_permission_demo">USB device found, waiting for access (playing the built-in demo tracks)</string>
+    <string name="storage_usb_not_found">No USB storage device connected</string>
+    <string name="storage_need_audio_permission">Allow access to music and audio to scan the car\'s local music</string>
+    <string name="storage_local_empty">No audio files in the car\'s local storage. Still playing the demo tracks</string>
+    <string name="storage_switched_to_demo">Switched to the built-in demo tracks</string>
+    <string name="storage_unsupported_fs">Unsupported USB file system</string>
+    <string name="storage_usb_mount_failed">Could not mount the USB drive. Try again</string>
+    <string name="storage_scan_interrupted">Scan interrupted: %1$s</string>
+    <string name="storage_usb_removed_demo">USB drive removed. Switched to the built-in demo tracks</string>
+    <string name="storage_cannot_request_usb_permission">Could not request USB access. Unplug and reconnect the drive</string>
+    <plurals name="storage_usb_loaded_from_cache">
+        <item quantity="one">Loaded %d track from cache, checking for changes…</item>
+        <item quantity="other">Loaded %d tracks from cache, checking for changes…</item>
+    </plurals>
+    <plurals name="storage_indexing">
+        <item quantity="one">Indexing: %d track found</item>
+        <item quantity="other">Indexing: %d tracks found</item>
+    </plurals>
+    <plurals name="storage_usb_ready">
+        <item quantity="one">Ready · %d track</item>
+        <item quantity="other">Ready · %d tracks</item>
+    </plurals>
+    <plurals name="storage_local_ready">
+        <item quantity="one">Local storage ready · %d track</item>
+        <item quantity="other">Local storage ready · %d tracks</item>
+    </plurals>
+    <string name="model_untitled_track">Untitled track</string>
+    <string name="model_unknown_artist">Unknown artist</string>
+    <string name="model_uncategorized_genre">Uncategorized</string>
+    <string name="model_built_in_library">Built-in demo library</string>
+</resources>

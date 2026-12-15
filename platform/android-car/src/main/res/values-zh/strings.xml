@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_folder_empty">该文件夹暂无音频文件</string>
+    <string name="car_tab_folders">文件夹</string>
+    <string name="car_play_all">播放全部</string>
+    <string name="car_now_playing">正在播放</string>
+    <string name="car_library">曲库</string>
+    <string name="car_no_track">未选择曲目</string>
+    <string name="car_pause">暂停</string>
+    <string name="car_play">播放</string>
+    <string name="car_next">下一曲</string>
+    <string name="car_tab_all_tracks">全部曲目</string>
+    <string name="car_tab_genres">曲风</string>
+    <string name="car_library_empty">暂无音频曲目 · 请插入 FAT32 音乐 U 盘</string>
+    <string name="car_root_folder">根目录</string>
+    <plurals name="car_track_count_source">
+        <item quantity="other">%1$d 首曲目 · %2$s</item>
+    </plurals>
+    <plurals name="car_track_count">
+        <item quantity="other">%d 首曲目</item>
+    </plurals>
+</resources>

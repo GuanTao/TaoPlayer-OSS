@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- libaums 0.10.0's prebuilt liberrno-lib.so / libusb-lib.so are 4 KB aligned. They are excluded
+         from the APK (app/build.gradle.kts packaging.jniLibs.excludes) and replaced by the 16 KB
+         aligned libtaousbioctl.so built from src/main/cpp. Lint inspects the dependency AAR, not the
+         packaged APK, so the warning is suppressed only for those two files. -->
+    <issue id="Aligned16KB">
+        <ignore path="**/liberrno-lib.so" />
+        <ignore path="**/libusb-lib.so" />
+    </issue>
+</lint>

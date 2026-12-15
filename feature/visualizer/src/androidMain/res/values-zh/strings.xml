@@ -1,0 +1,5 @@
+<resources>
+    <!-- Shown by VisualizerHostActivity (Android only) -->
+    <string name="audio_permission_blocked">请在系统设置 → 权限中允许 %1$s 访问音乐和音频</string>
+    <string name="audio_permission_denied">未获得音乐和音频访问权限，继续播放当前曲库</string>
+</resources>

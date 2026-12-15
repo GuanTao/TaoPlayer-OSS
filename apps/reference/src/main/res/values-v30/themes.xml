@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.TaoPlayerReference" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="android:windowBackground">#04060D</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">@integer/windowLayoutInDisplayCutoutMode</item>
+    </style>
+</resources>

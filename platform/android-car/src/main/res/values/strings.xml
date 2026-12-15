@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_folder_empty">No audio files in this folder</string>
+    <string name="car_tab_folders">Folders</string>
+    <string name="car_play_all">Play all</string>
+    <string name="car_now_playing">Now playing</string>
+    <string name="car_library">Library</string>
+    <string name="car_no_track">No track selected</string>
+    <string name="car_pause">Pause</string>
+    <string name="car_play">Play</string>
+    <string name="car_next">Next</string>
+    <string name="car_tab_all_tracks">All tracks</string>
+    <string name="car_tab_genres">Genres</string>
+    <string name="car_library_empty">No tracks yet · Plug in a FAT32 USB music drive</string>
+    <string name="car_root_folder">Root folder</string>
+    <plurals name="car_track_count_source">
+        <item quantity="one">%1$d track · %2$s</item>
+        <item quantity="other">%1$d tracks · %2$s</item>
+    </plurals>
+    <plurals name="car_track_count">
+        <item quantity="one">%d track</item>
+        <item quantity="other">%d tracks</item>
+    </plurals>
+</resources>

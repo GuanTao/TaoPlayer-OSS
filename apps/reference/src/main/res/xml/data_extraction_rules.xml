@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <!-- Track index cache is tied to a physical USB volume / this head unit's MediaStore ids -->
+        <exclude domain="database" path="tao_media_index.db" />
+        <exclude domain="database" path="tao_media_index.db-wal" />
+        <exclude domain="database" path="tao_media_index.db-shm" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="database" path="tao_media_index.db" />
+        <exclude domain="database" path="tao_media_index.db-wal" />
+        <exclude domain="database" path="tao_media_index.db-shm" />
+    </device-transfer>
+</data-extraction-rules>

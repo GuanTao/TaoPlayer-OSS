@@ -1,0 +1,40 @@
+TaoPlayer
+Copyright 2026 The TaoPlayer Authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE),
+except for the parts listed under "LGPL" below.
+
+------------------------------------------------------------------------
+Apache 2.0 code from other projects
+------------------------------------------------------------------------
+codec/ffmpeg-android contains files derived from AndroidX Media3
+(decoder_ffmpeg: FfmpegAudioDecoder, FfmpegAudioRenderer,
+FfmpegDecoderException, FfmpegLibrary, ffmpeg_jni.cc, CMakeLists.txt).
+  Copyright The Android Open Source Project
+  https://github.com/androidx/media
+These files keep their original copyright notices and state what was
+changed.
+
+------------------------------------------------------------------------
+LGPL
+------------------------------------------------------------------------
+codec/ffmpeg-android/ffmpeg-android/ contains FFmpeg 7.1.1 shared
+libraries and headers, built with only LGPL components enabled
+(codec/ffmpeg-android/build_ffmpeg.sh).
+  FFmpeg is licensed under the GNU Lesser General Public License,
+  version 2.1 or later. https://ffmpeg.org
+  Source: https://github.com/FFmpeg/FFmpeg/tree/n7.1.1
+
+codec/ffmpeg-android/src/main/java/.../ApeExtractor.kt and AsfExtractor.kt
+are ports of FFmpeg's libavformat/ape.c and libavformat/asfdec_f.c and are
+licensed under the LGPL 2.1 or later as well.
+
+The full text of the LGPL 2.1 is in codec/ffmpeg-android/LICENSE.
+
+------------------------------------------------------------------------
+Third-party libraries used at run time
+------------------------------------------------------------------------
+The notices of the libraries the app ships with (AndroidX, Kotlin,
+Compose Multiplatform, libaums and others) are in
+feature/visualizer/src/androidMain/res/raw/third_party_notices.txt and are
+shown in the app under "Open-source licenses".

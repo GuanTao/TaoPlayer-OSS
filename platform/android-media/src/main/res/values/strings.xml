@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mode_shuffle_on">Shuffle: on</string>
+    <string name="mode_shuffle_off">Shuffle: off</string>
+    <string name="mode_repeat_one">Repeat one</string>
+    <string name="mode_repeat_off">Repeat: off</string>
+    <string name="mode_repeat_all">Repeat all</string>
+    <string name="browse_tab_folders">Folders</string>
+    <string name="browse_tab_all_tracks">All tracks</string>
+    <string name="browse_tab_genres">Genres</string>
+    <string name="browse_root_folder">Root folder</string>
+    <string name="playback_startup_play_held">Restoring your library. Playback starts once it is ready</string>
+    <string name="playback_usb_removed">USB drive removed. Your place is saved</string>
+    <string name="playback_autoplay_cancelled">Autoplay cancelled</string>
+    <string name="playback_usb_lost">USB connection lost. Paused, and your place is saved</string>
+    <string name="playback_decode_skipped">Skipped a track that could not be decoded: %1$s</string>
+</resources>
