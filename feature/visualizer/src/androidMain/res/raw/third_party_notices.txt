@@ -61,6 +61,11 @@ kotlinx.coroutines
   Copyright JetBrains s.r.o. and Kotlin Programming Language contributors
   https://github.com/Kotlin/kotlinx.coroutines
 
+Compose Multiplatform (resources, lifecycle and navigation-event
+for Compose Multiplatform)
+  Copyright JetBrains s.r.o. and respective authors and developers
+  https://github.com/JetBrains/compose-multiplatform
+
 libaums
   Copyright Magnus Jahnen
   https://github.com/magnusja/libaums

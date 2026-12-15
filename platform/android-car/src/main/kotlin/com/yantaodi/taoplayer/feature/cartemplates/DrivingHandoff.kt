@@ -34,12 +34,11 @@ import java.lang.ref.WeakReference
  * visualizer once it is parked again.
  *
  * The visualizer is not distraction-optimized, so while driving it shows only a static notice
- * (the system's own blocking page closes itself for media apps that opted in to the media center,
- * test plan D-05). The Car App page is distraction-optimized and has playback controls.
+ * (the system's own blocking page closes itself for media apps that opted in to the media center). The Car App page is distraction-optimized and has playback controls.
  *
  * Not every templates host can run the Car App: the Honda IVI (Android 11) host tops out at Car
- * API 5 and draws a black screen, the Polestar 2 host shows "System requires update" (test plan
- * O-03). Nothing tells the app in advance, so the first handoff on a given host is a trial: if no
+ * API 5 and draws a black screen, the Polestar 2 host shows "System requires update".
+ * Nothing tells the app in advance, so the first handoff on a given host is a trial: if no
  * Car App session comes up within [SESSION_TIMEOUT_MS] while the page stays in front, the host is
  * remembered as unusable and the driver goes back to the visualizer's static notice. The verdict is
  * keyed to the system build and the host version, so an OTA or a host update from Play retries.

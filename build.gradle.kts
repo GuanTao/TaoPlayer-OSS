@@ -24,3 +24,9 @@ plugins {
     alias(libs.plugins.android.kotlin.multiplatform.library) apply false
     alias(libs.plugins.compose.multiplatform) apply false
 }
+
+// Coordinates of each module, mirroring its path (:shared:model -> com.yantaodi.taoplayer.shared:model).
+// A build that includes this one (includeBuild) depends on the modules by these coordinates.
+subprojects {
+    group = "com.yantaodi.taoplayer." + path.removePrefix(":").substringBefore(":")
+}

@@ -286,7 +286,7 @@ def smoke_app(dev, label, pkg, apk, launcher):
     time.sleep(3)
     record(f"{label}: MA-1 no autoplay on connect", state() != "PLAYING", f"state={state()}")
 
-    # 2. Launcher screen (launcher intent, see test plan A.5b)
+    # 2. Launcher screen (launcher intent)
     dev.sh(f"am start --user {user} -a android.intent.action.MAIN -c android.intent.category.LAUNCHER "
            f"-f 0x10200000 -n {pkg}/{launcher}")
     act = dev.wait_for(on_screen, 15)
@@ -305,7 +305,7 @@ def smoke_app(dev, label, pkg, apk, launcher):
     record(f"{label}: driving hands off to Car App", bool(car), dev.resumed_activity())
     record(f"{label}: playback continues while driving", state() == "PLAYING", f"state={state()}")
 
-    # 5. Park: back to the launcher screen. Stay in drive a few seconds first (test plan H-01 / H-02).
+    # 5. Park: back to the launcher screen. Stay in drive a few seconds first.
     # Parking within ~1.5 s of the very first, cold Car App start is the H-06 edge case, which
     # currently stays on the Car App page (known issue); not gated here.
     time.sleep(6)
