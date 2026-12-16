@@ -37,7 +37,10 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import androidx.lifecycle.LifecycleOwner
 import androidx.media3.common.util.UnstableApi
@@ -132,21 +135,19 @@ class TaoCarSession : Session() {
         if (uxJob != null) return
         val observer = CarUxRestrictionsObserver(carContext).also { uxObserver = it }
         uxJob = lifecycleScope.launch {
-            // This page was opened because the car was driving, so the first real "not
-            // restricted" means it has parked since, even when the observer only binds after the
-            // stop (seen 9 s late after a car service restart; 1-2 s is usual). Before binding the
-            // observer holds a default false, which is ignored.
-            combine(observer.isBound, observer.isDrivingRestricted) { bound, restricted -> bound && !restricted }
-                .collect { parked ->
-                    if (parked && returnToVisualizerWhenParked) {
-                        returnToVisualizerWhenParked = false
-                        // Only if this page is still what the driver sees
-                        if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
-                            DrivingHandoff.returnToVisualizer(carContext)
-                        }
-                        stopWatchingForPark()
-                    }
+            ParkReturn.awaitParkedOnceStarted(
+                started = lifecycle.currentStateFlow.map { it.isAtLeast(Lifecycle.State.STARTED) },
+                bound = observer.isBound,
+                restricted = observer.isDrivingRestricted
+            )
+            if (returnToVisualizerWhenParked) {
+                returnToVisualizerWhenParked = false
+                // Only if this page is still what the driver sees
+                if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+                    DrivingHandoff.returnToVisualizer(carContext)
                 }
+            }
+            stopWatchingForPark()
         }
     }
 
@@ -221,4 +222,25 @@ class TaoCarSession : Session() {
     // BundleCompat avoids the Android 13 typed getParcelable() framework bug (NPE on some builds)
     private fun extractPlatformToken(extras: Bundle): PlatformMediaSession.Token? =
         BundleCompat.getParcelable(extras, TaoMediaCommands.EXTRA_PLATFORM_TOKEN, PlatformMediaSession.Token::class.java)
+}
+
+/** When a driving-handoff Car App page may go back to the visualizer; unit tested. */
+internal object ParkReturn {
+
+    /**
+     * Returns once the page has started and the car is seen parked.
+     *
+     * The page was opened because the car was driving, so the first real "not restricted" means it
+     * has parked since, even when the observer only binds after the stop (seen 9 s late after a car
+     * service restart; 1-2 s is usual). Before binding the observer holds a default false, which is
+     * ignored.
+     *
+     * The page must have started first: on the first, cold Car App start the session can
+     * create its screen and bind the observer just as the car parks, before the host has started
+     * the page. Acting then would find the page not started and drop the return.
+     */
+    suspend fun awaitParkedOnceStarted(started: Flow<Boolean>, bound: Flow<Boolean>, restricted: Flow<Boolean>) {
+        started.first { it }
+        combine(bound, restricted) { isBound, isRestricted -> isBound && !isRestricted }.first { it }
+    }
 }

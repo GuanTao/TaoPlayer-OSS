@@ -44,4 +44,5 @@ dependencies {
     testImplementation(libs.androidx.junit)
     testImplementation(libs.androidx.car.app.testing)
     testImplementation(libs.robolectric)
+    testImplementation(libs.kotlinx.coroutines.test)
 }

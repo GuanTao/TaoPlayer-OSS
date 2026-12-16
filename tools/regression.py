@@ -309,8 +309,9 @@ def smoke_app(dev, label, pkg, apk, launcher):
     record(f"{label}: playback continues while driving", state() == "PLAYING", f"state={state()}")
 
     # 5. Park: back to the launcher screen. Stay in drive a few seconds first.
-    # Parking within ~1.5 s of the very first, cold Car App start is the H-06 edge case, which
-    # currently stays on the Car App page (known issue); not gated here.
+    # (Parking within ~1.5 s of the very first, cold Car App start used to leave the Car App page
+    # in front; TaoCarSession now waits for the page to start. Not gated here: it needs a fresh
+    # install and tight timing.)
     time.sleep(6)
     dev.sh("cmd car_service emulate-driving-state park")
     back = dev.wait_for(on_screen, 20)
