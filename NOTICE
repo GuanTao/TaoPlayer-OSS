@@ -35,6 +35,8 @@ The full text of the LGPL 2.1 is in codec/ffmpeg-android/LICENSE.
 Third-party libraries used at run time
 ------------------------------------------------------------------------
 The notices of the libraries the app ships with (AndroidX, Kotlin,
-Compose Multiplatform, libaums and others) are in
+Compose Multiplatform, libaums and others, all Apache 2.0; Protocol
+Buffers inside AndroidX DataStore, BSD 3-Clause; Checker Framework
+qualifiers, MIT) are in
 feature/visualizer/src/androidMain/res/raw/third_party_notices.txt and are
 shown in the app under "Open-source licenses".
