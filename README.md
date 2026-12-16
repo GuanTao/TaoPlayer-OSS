@@ -14,6 +14,14 @@ Kotlin Multiplatform.
 The shared logic (`shared:*`) builds for the JVM and iOS. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 for the modules and the extension points.
 
+## Platforms
+
+| Platform | Status |
+|---|---|
+| Android Automotive OS (Android 10 / API 29 and newer) | Supported |
+| Android Auto (phone projection) | Planned |
+| iOS and Apple CarPlay | Planned; the shared modules already compile for iOS |
+
 ## Building
 
 Requirements: JDK 17 or newer (Gradle downloads the JDK 11 toolchain the modules compile with),
@@ -25,8 +33,9 @@ the Android SDK with platform 37, and NDK 28.2.13676358.
 ./gradlew compileKotlinIosArm64                  # iOS klibs; linking a framework needs a Mac
 ```
 
-Install `apps/reference/build/outputs/apk/debug/apps-reference-debug.apk` (or whatever the
-output is named) on an AAOS emulator or head unit. The app id is `com.yantaodi.taoplayer.oss`.
+Install `apps/reference/build/outputs/apk/debug/reference-debug.apk` on an AAOS emulator or head
+unit. The app id is `com.yantaodi.taoplayer.oss`. Signed release APKs are attached to the
+[GitHub releases](https://github.com/GuanTao/TaoPlayer-OSS/releases).
 
 ## Regression
 
@@ -39,6 +48,8 @@ smoke test on an AAOS emulator (API 32 or newer). CI runs the first three on eve
 
 ## License
 
+Copyright 2026 Yantao Digital Intelligence Inc.
+
 TaoPlayer is licensed under the [Apache License 2.0](LICENSE). FFmpeg and the code ported from
 it in `codec/ffmpeg-android` are licensed under the
 [LGPL 2.1 or later](codec/ffmpeg-android/LICENSE). See [NOTICE](NOTICE).
@@ -46,4 +57,7 @@ it in `codec/ffmpeg-android` are licensed under the
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Contributions are accepted under the
-[Contributor License Agreement](CLA.md).
+[Contributor License Agreement](CLA.md). Everyone taking part follows the
+[code of conduct](CODE_OF_CONDUCT.md).
+
+Security problems: please report them privately as described in [SECURITY.md](SECURITY.md).

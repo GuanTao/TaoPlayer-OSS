@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The TaoPlayer Authors
+ * Copyright 2026 Yantao Digital Intelligence Inc
  *
  * This file is a port of libavformat/ape.c from FFmpeg (https://ffmpeg.org) and is
  * licensed, like FFmpeg, under the GNU Lesser General Public License.

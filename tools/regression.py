@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright 2026 The TaoPlayer Authors
+# Copyright 2026 Yantao Digital Intelligence Inc
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -243,9 +243,12 @@ def layer_device(serial):
     record("L3 device online", True, f"{serial} {product} API {sdk}, load {load:.1f}{note}")
 
     env = dict(os.environ, ANDROID_SERIAL=serial)
-    proc = gradle(*CONNECTED_TASKS, env=env)
+    # One Gradle run per module: with the configuration cache, tasks of one build run in parallel,
+    # and one module's install / uninstall on the shared device can kill another's test process
+    # (seen as "Process crashed" in the codec tests once they had samples and ran for minutes).
+    returncodes = [gradle(task, env=env).returncode for task in CONNECTED_TASKS]
     total, failed, skipped = test_report_summary("**/build/outputs/androidTest-results/connected/**/TEST-*.xml")
-    record("L3 instrumented tests", proc.returncode == 0 and failed == 0,
+    record("L3 instrumented tests", not any(returncodes) and failed == 0,
            f"{total} tests, {failed} failed, {skipped} skipped")
 
     smoke(dev)

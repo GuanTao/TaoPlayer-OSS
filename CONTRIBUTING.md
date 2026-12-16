@@ -23,7 +23,7 @@ pull request.
 
 1. Keep each pull request to one change, with tests where the change can be tested.
 2. Every new source file starts with the Apache 2.0 header used in the other files
-   (`Copyright 2026 The TaoPlayer Authors`). Files derived from other projects keep their original
+   (`Copyright 2026 Yantao Digital Intelligence Inc`). Files derived from other projects keep their original
    notices. Code ported from FFmpeg stays under the LGPL and lives in `codec/ffmpeg-android`.
 3. Run the regression before you push:
 

@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The TaoPlayer Authors
+ * Copyright 2026 Yantao Digital Intelligence Inc
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,7 +21,7 @@ import com.yantaodi.taoplayer.core.model.PlayContext
 
 /**
  * One link of the voice query chain (docs/ARCHITECTURE.md, extension point 4): the play context a query
- * names ("放点安静的" -> the calm scene), or null. The open version matches songs only; the closed
+ * names ("play something calm" -> the calm scene), or null. The open version matches songs only; the closed
  * version adds mood / scene / list words.
  */
 fun interface VoiceQueryResolver {
@@ -36,8 +36,8 @@ sealed interface VoiceRequest {
 
 /**
  * Voice search (`VC-1`), in this order:
- * 1. a song title or artist exactly ("播放 Calm Down" is the song, not the calm scene);
- * 2. mood / list words ("放点安静的", "最近添加的歌"): the first context of [resolvers] whose
+ * 1. a song title or artist exactly ("play Calm Down" is the song, not the calm scene);
+ * 2. mood / list words ("play something calm", "recently added songs"): the first context of [resolvers] whose
  *    [contextTracks] is not empty (the open version has no resolvers);
  * 3. the plain substring search ([resolveSearchTrack]).
  * Null keeps what plays now (blank query, no match, or the match is the current track).

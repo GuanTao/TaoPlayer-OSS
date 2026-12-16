@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The TaoPlayer Authors
+ * Copyright 2026 Yantao Digital Intelligence Inc
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -92,7 +92,7 @@ class TaoCarSession : Session() {
         val runtime = TaoPlaybackRuntime.getInstance(carContext)
         val screenManager = carContext.getCarService(ScreenManager::class.java)
         return when (intent.action) {
-            // Deep links: keep Browse underneath so Back / "曲库" can reach the library
+            // Deep links: keep Browse underneath so Back / "Library" can reach the library
             ACTION_SHOW_MEDIA_PLAYBACK -> screenManager.nowPlayingOverBrowse(carContext, runtime)
 
             MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH -> {

@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The TaoPlayer Authors
+ * Copyright 2026 Yantao Digital Intelligence Inc
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -111,7 +111,7 @@ class LibraryRepository<D : Any>(
     val activeResumePoint: StateFlow<VolumeResumePoint?> = _activeResumePoint.asStateFlow()
 
     /**
-     * Whether the published library comes from the user choosing to play it ("重试" / reconnect
+     * Whether the published library comes from the user choosing to play it ("Retry" / reconnect
      * tapped in the app, including the permission dialog that tap opened) and may therefore start
      * playback. False at startup, for a drive being plugged in (and the permission dialog that
      * opened) and for rescans: Car app quality MA-1 forbids autoplay "on startup or without user
@@ -143,7 +143,7 @@ class LibraryRepository<D : Any>(
     @Volatile
     private var pendingPermissionDeviceId: Int? = null
 
-    // Whether that dialog was opened by the user's "重试" tap (true) or by a drive being plugged in
+    // Whether that dialog was opened by the user's "Retry" tap (true) or by a drive being plugged in
     @Volatile
     private var pendingPermissionUserInitiated = false
 
@@ -167,7 +167,7 @@ class LibraryRepository<D : Any>(
         when {
             !stillConnected -> TaoLog.d(TAG, "Ignoring permission result for detached device $id")
             // Granting the dialog that a plug-in opened is part of inserting the drive, not a
-            // choice to play (MA-1); after a "重试" tap it is
+            // choice to play (MA-1); after a "Retry" tap it is
             granted -> mountAndScanUsb(drive, force = true, userInitiated = requestedByUser)
             else -> dispatchEvent(StorageEvent.UsbPermissionDenied(displayName(drive)))
         }
@@ -263,7 +263,7 @@ class LibraryRepository<D : Any>(
     }
 
     /**
-     * User-initiated ("重新授权 / 重试"): re-asks for permission or re-mounts, never deduplicated.
+     * User-initiated ("Re-authorize / Retry"): re-asks for permission or re-mounts, never deduplicated.
      * Exception: the device that is already mounted and healthy is only re-scanned. Remounting it
      * would close the device under the playing stream; the resulting read error (with the drive
      * still connected) gets the playing file blacklisted and skipped.
@@ -464,7 +464,7 @@ class LibraryRepository<D : Any>(
             }
             DetachAction.RELEASE_QUIETLY -> {
                 // The user switched to local / demo while the drive stayed mounted. Release it, but do
-                // not touch the status or the library: that would show "USB 已断开" over the music
+                // not touch the status or the library: that would show "USB disconnected" over the music
                 // being played and, 1.5 s later, swap a demo session for the local library.
                 activeUsbDeviceId = null
                 scope.launch {
@@ -532,7 +532,7 @@ class LibraryRepository<D : Any>(
         val id = usb.deviceId(drive)
         dispatchEvent(StorageEvent.UsbPermissionRequested(displayName(drive)))
         // Attach may be delivered twice; one dialog per device is enough. A user tap on
-        // "重新授权" always re-asks, in case an OEM never delivered the previous result.
+        // "Re-authorize" always re-asks, in case an OEM never delivered the previous result.
         if (!userInitiated && pendingPermissionDeviceId == id) return
         try {
             pendingPermissionDeviceId = id

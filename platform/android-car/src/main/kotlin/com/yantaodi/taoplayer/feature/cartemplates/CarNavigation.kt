@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The TaoPlayer Authors
+ * Copyright 2026 Yantao Digital Intelligence Inc
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -40,7 +40,7 @@ internal fun ScreenManager.showNowPlaying(carContext: CarContext, runtime: TaoPl
 
 /**
  * Builds a deep-link back stack so Now Playing is never the root: the browse screen is pushed first
- * and Now Playing returned as the top screen. Without this, "曲库" (popToRoot) and Back on a
+ * and Now Playing returned as the top screen. Without this, "Library" (popToRoot) and Back on a
  * Now Playing root had nowhere to go and the library was unreachable.
  */
 internal fun ScreenManager.nowPlayingOverBrowse(carContext: CarContext, runtime: TaoPlaybackRuntime): Screen {

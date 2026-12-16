@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The TaoPlayer Authors
+ * Copyright 2026 Yantao Digital Intelligence Inc
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.Flow
 
 /**
  * Car App browse tabs an extension module adds in front of the open ones (docs/ARCHITECTURE.md,
- * extension point 3: the closed "推荐" tab). Main thread.
+ * extension point 3: the closed "Recommended" tab). Main thread.
  */
 interface CarBrowseExtension {
     /** The tab of browse root section [sectionId], or null if the section is not this extension's. */

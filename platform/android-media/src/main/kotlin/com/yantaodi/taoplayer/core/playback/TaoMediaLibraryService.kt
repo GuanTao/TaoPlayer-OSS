@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The TaoPlayer Authors
+ * Copyright 2026 Yantao Digital Intelligence Inc
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -79,7 +79,7 @@ object TaoMediaCommands {
 class TaoMediaLibraryService : MediaLibraryService() {
 
     private lateinit var runtime: TaoPlaybackRuntime
-    // Content of the installed plugin (the closed "推荐" tab), or null
+    // Content of the installed plugin (the closed "Recommended" tab), or null
     private var extension: MediaBrowseExtension? = null
     private var mediaLibrarySession: MediaLibrarySession? = null
 
@@ -124,7 +124,7 @@ class TaoMediaLibraryService : MediaLibraryService() {
         extension?.attach(session, serviceScope)
     }
 
-    /** Root tab ids: the registered sections (closed "推荐"), then folders / all tracks / genres. */
+    /** Root tab ids: the registered sections (closed "Recommended"), then folders / all tracks / genres. */
     private fun rootSections(): List<String> = BrowseSections.root(runtime.browseSectionProviders)
 
     private fun notifyLibraryChanged(tracks: List<AudioTrack>) {
@@ -269,7 +269,7 @@ class TaoMediaLibraryService : MediaLibraryService() {
             val items: List<MediaItem> = when {
                 parentId == ROOT_ID -> rootSections().mapNotNull(::rootItem)
 
-                // The plugin's tabs and playlists (closed "推荐"), then the open browse tree
+                // The plugin's tabs and playlists (closed "Recommended"), then the open browse tree
                 else -> extension?.children(parentId, page, pageSize) ?: run {
                     // Slice before converting so each page costs O(pageSize), not O(library size)
                     val nodes = libraryBrowseChildren(browseIndexFor(tracks), parentId, page, pageSize).orEmpty()
@@ -360,7 +360,7 @@ class TaoMediaLibraryService : MediaLibraryService() {
                     // No match / same track: keep the queue and position instead of restarting it
                     null -> keepCurrent(snapshot.positionMs)
                     is VoiceRequest.Track -> adopted(PlayContext.Library, request.track.id, 0L, request.track.id)
-                    // "放点安静的": the scene from its start, or on if it already plays
+                    // "play something calm": the scene from its start, or on if it already plays
                     is VoiceRequest.InContext ->
                         if (runtime.currentContext() == request.context) keepCurrent(snapshot.positionMs)
                         else adopted(request.context, null, 0L, searchQuery)
@@ -385,7 +385,7 @@ class TaoMediaLibraryService : MediaLibraryService() {
             }
         }
 
-        /** The queue that is playing, at the current track (继续播放, unmatched voice search). */
+        /** The queue that is playing, at the current track ("Continue", unmatched voice search). */
         private fun keepCurrent(positionMs: Long): ListenableFuture<MediaItemsWithStartPosition> {
             val currentId = runtime.playbackSnapshot.value.currentTrack?.id
             val queue = runtime.adoptControllerQueue(runtime.currentContext(), currentId)

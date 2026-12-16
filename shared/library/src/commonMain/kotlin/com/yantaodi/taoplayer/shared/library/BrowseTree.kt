@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The TaoPlayer Authors
+ * Copyright 2026 Yantao Digital Intelligence Inc
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -105,7 +105,7 @@ fun libraryBrowseChildren(index: BrowseIndex, parentId: String, page: Int, pageS
 
 /**
  * Adds root tabs in front of the open ones (docs/ARCHITECTURE.md, extension point 3): the closed version
- * puts its "推荐" tab first. Returns media ids; the platform gives them titles.
+ * puts its "Recommended" tab first. Returns media ids; the platform gives them titles.
  */
 fun interface BrowseSectionProvider {
     fun leadingSections(): List<String>

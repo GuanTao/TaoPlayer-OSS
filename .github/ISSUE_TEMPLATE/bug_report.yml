@@ -1,0 +1,48 @@
+name: Bug report
+description: Something does not work as described
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Security problems: please do not file an issue, see SECURITY.md.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Plug in a USB drive with ...
+        2. Open ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: TaoPlayer version or commit
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Head unit or emulator image
+      description: Car / head unit model and Android version, or the AVD system image.
+    validations:
+      required: true
+  - type: textarea
+    id: media
+    attributes:
+      label: Audio files and source
+      description: Format of the affected files and where they come from (USB drive, local storage, demo tracks).
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Relevant `adb logcat` output, if you have it.
+      render: text

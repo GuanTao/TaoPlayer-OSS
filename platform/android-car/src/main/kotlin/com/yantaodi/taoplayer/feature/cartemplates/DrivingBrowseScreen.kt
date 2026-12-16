@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The TaoPlayer Authors
+ * Copyright 2026 Yantao Digital Intelligence Inc
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -52,9 +52,8 @@ import kotlinx.coroutines.launch
  * AAOS Driving Mode browse screen built with Car App Library [TabTemplate] (CAL API 6+)
  * and graceful [ListTemplate] fallback.
  *
- * Root tabs (TabTemplate allows 4 at most): the installed [CarBrowseExtension]'s (the closed 推荐:
- * continue row, scenes, smart lists), then 文件夹 (Folders — USB directory tree), 全部曲目 (All
- * Tracks), 曲风 (Genres).
+ * Root tabs (TabTemplate allows 4 at most): the installed [CarBrowseExtension]'s (the closed Recommended:
+ * continue row, scenes, smart lists), then Folders (USB directory tree), All Tracks, Genres.
  */
 class DrivingBrowseScreen(
     carContext: CarContext,

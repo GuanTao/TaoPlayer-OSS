@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The TaoPlayer Authors
+ * Copyright 2026 Yantao Digital Intelligence Inc
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -53,7 +53,7 @@ fun resolveStartupRestoreTarget(
 
 /**
  * Whether switching to a new volume's library starts playback: keep playing if the user was already
- * listening, and start a USB drive only when the user chose it in the app ("重试" / reconnect).
+ * listening, and start a USB drive only when the user chose it in the app ("Retry" / reconnect).
  * Never at startup or because a drive was plugged in: Car app quality MA-1 ("must not autoplay on
  * startup or without user initiated action to select the app or app media").
  */

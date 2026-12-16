@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The TaoPlayer Authors
+ * Copyright 2026 Yantao Digital Intelligence Inc
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -53,7 +53,7 @@ class DetachRelevanceTest {
 
     /**
      * Regression: after switching from USB to local / demo the drive stays mounted. Pulling it
-     * showed "USB 已断开" over the playing music and swapped a demo session for the local library.
+     * showed "USB disconnected" over the playing music and swapped a demo session for the local library.
      */
     @Test
     fun detachOfLingeringMountAfterSwitchingAway_isReleasedQuietly() {

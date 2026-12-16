@@ -1,49 +1,66 @@
-# TaoPlayer 支持的音频格式
+# Audio formats supported by TaoPlayer
 
-> 最后更新：2026-12-06。解码方式见下表“解码器”一列。FFmpeg 模块说明见 [`codec/ffmpeg-android/README.md`](../codec/ffmpeg-android/README.md)。
+> How each format is decoded is in the "Decoder" column below. The FFmpeg module is described in
+> [`codec/ffmpeg-android/README.md`](../codec/ffmpeg-android/README.md).
 
-## 格式一览
+## Formats
 
-| 编码 | 文件扩展名 | 类型 | 解码器 | 列表标记 | 备注 |
+| Codec | File extensions | Type | Decoder | List badge | Notes |
 |---|---|---|---|---|---|
-| MP3 | `.mp3` | 有损 | 车机系统（MediaCodec） | `MP3` | |
-| AAC（LC / HE-AAC） | `.m4a` `.aac` | 有损 | 车机系统 | `AAC` | `.m4a` 可能是 AAC 也可能是 ALAC：扫描时读文件头区分（见下） |
-| FLAC | `.flac` | 无损 | 车机系统 | `FLAC` | 支持 24-bit |
-| WAV（PCM） | `.wav` | 无损 | 不需要解码 | `PCM` | |
-| Vorbis | `.ogg` | 有损 | 车机系统 | `OGG` | |
-| Opus | `.opus` `.ogg` | 有损 | 车机系统 | `OPUS` | `.ogg` 里的 Opus 显示为 `OGG`（标记不读文件内容） |
-| ALAC（Apple Lossless） | `.m4a` | 无损 | **TaoPlayer 自带 FFmpeg** | `ALAC` | |
-| APE（Monkey's Audio） | `.ape` | 无损 | **TaoPlayer 自带 FFmpeg** | `APE` | 文件版本 3.80–3.99，全部压缩级别，16 / 24-bit；**只能从 U 盘播放**（见下） |
-| WMA v1 / v2 | `.wma` | 有损 | **TaoPlayer 自带 FFmpeg** | `WMA` | 不支持 DRM 加密的文件 |
-| WMA Pro | `.wma` | 有损 | **TaoPlayer 自带 FFmpeg** | `WMA` | 不支持 DRM 加密的文件 |
-| WMA Lossless | `.wma` | 无损 | **TaoPlayer 自带 FFmpeg** | `WMA` | 不支持 DRM 加密的文件 |
+| MP3 | `.mp3` | Lossy | Head unit system (MediaCodec) | `MP3` | |
+| AAC (LC / HE-AAC) | `.m4a` `.aac` | Lossy | Head unit system | `AAC` | An `.m4a` can hold AAC or ALAC: the scan reads the file header to tell them apart (see below) |
+| FLAC | `.flac` | Lossless | Head unit system | `FLAC` | 24-bit supported |
+| WAV (PCM) | `.wav` | Lossless | No decoding needed | `PCM` | |
+| Vorbis | `.ogg` | Lossy | Head unit system | `OGG` | |
+| Opus | `.opus` `.ogg` | Lossy | Head unit system | `OPUS` | Opus in an `.ogg` file shows as `OGG` (the badge does not read the file) |
+| ALAC (Apple Lossless) | `.m4a` | Lossless | **TaoPlayer's bundled FFmpeg** | `ALAC` | |
+| APE (Monkey's Audio) | `.ape` | Lossless | **TaoPlayer's bundled FFmpeg** | `APE` | File versions 3.80–3.99, all compression levels, 16 / 24-bit; **plays from USB drives only** (see below) |
+| WMA v1 / v2 | `.wma` | Lossy | **TaoPlayer's bundled FFmpeg** | `WMA` | DRM-protected files are not supported |
+| WMA Pro | `.wma` | Lossy | **TaoPlayer's bundled FFmpeg** | `WMA` | DRM-protected files are not supported |
+| WMA Lossless | `.wma` | Lossless | **TaoPlayer's bundled FFmpeg** | `WMA` | DRM-protected files are not supported |
 
-- **车机系统解码器**：Android 自带的软件解码器（C/C++ 实现，运行在系统的隔离进程里）。车厂也可能提供硬件解码器，系统会优先使用。
-- **TaoPlayer 自带 FFmpeg**：系统没有解码器的格式，由打包在应用里的 FFmpeg 7.1.1 解码（`:codec:ffmpeg-android`），不依赖车机系统版本。
-  - 自带的 FFmpeg 也能解 MP3、FLAC、Vorbis、Opus。播放时仍优先用车机系统解码器，系统解不了时才由 FFmpeg 兜底。
-  - 扩展模块做离线曲目分析时，除 AAC 外可以全部用 FFmpeg 解码，因为它更快；AAC 用车机系统解码器（专利许可）。
+- **Head unit system decoders**: Android's own software decoders (written in C/C++, running in an
+  isolated system process). A car maker may also provide hardware decoders, which the system
+  prefers.
+- **TaoPlayer's bundled FFmpeg**: formats the system has no decoder for are decoded by the
+  FFmpeg 7.1.1 packaged in the app (`:codec:ffmpeg-android`), independent of the head unit's
+  system version.
+  - The bundled FFmpeg can also decode MP3, FLAC, Vorbis and Opus. Playback still prefers the
+    head unit's decoders; FFmpeg takes over only when the system cannot decode a file.
+  - For offline track analysis, an extension module can decode every format except AAC with
+    FFmpeg, because it is faster; AAC uses the head unit's decoder (patent licensing).
 
-## 按来源区分
+## By source
 
-| 来源 | 扫描范围 |
+| Source | What is scanned |
 |---|---|
-| U 盘（USB 直连，FAT32） | 按扩展名扫描：`.mp3` `.flac` `.wav` `.m4a` `.aac` `.ogg` `.opus` `.ape` `.wma`。其他扩展名的文件不会出现在列表里 |
-| 车机本地存储（系统媒体库） | 系统媒体库收录、标记为音乐且时长 ≥ 5 秒的文件。系统读不出 WMA 的时长，所以 WMA 不受时长限制。**系统媒体库不收录 `.ape`**，因此 APE 只能从 U 盘播放 |
+| USB drive (direct USB, FAT32) | By extension: `.mp3` `.flac` `.wav` `.m4a` `.aac` `.ogg` `.opus` `.ape` `.wma`. Files with other extensions do not appear in the list |
+| Head unit local storage (system media store) | Files the media store has indexed, marked as music and at least 5 seconds long. The system cannot read the duration of WMA files, so WMA is exempt from the length limit. **The media store does not index `.ape`**, so APE plays from USB drives only |
 
-## `.m4a` 的 AAC / ALAC 区分
+## Telling AAC from ALAC in `.m4a`
 
-`.m4a` 的扩展名和系统媒体库给的类型（`audio/mp4`）都分不出 AAC 和 ALAC。扫描时会读文件头里的编码标识（`Mp4AudioCodecSniffer`），只读几 KB，跳过音频数据和封面：
+Neither the `.m4a` extension nor the type the media store reports (`audio/mp4`) distinguishes AAC
+from ALAC. The scan reads the codec id from the file header (`Mp4AudioCodecSniffer`), only a few
+KB, skipping the audio data and the cover art:
 
-- U 盘：每个 `.m4a` 首次扫描时读一次，结果存在曲库缓存里，之后重扫不再读。
-- 车机本地存储：每次扫描都读（本地闪存，开销很小）。
-- 读不出来（文件损坏等）时按 AAC 显示，不影响播放。
+- USB drives: each `.m4a` is read once, on its first scan; the result is kept in the library
+  cache and later rescans do not read it again.
+- Head unit local storage: read on every scan (local flash, the cost is small).
+- If the header cannot be read (a damaged file and so on), the file shows as AAC; playback is not
+  affected.
 
-## 输出与限制
+## Output and limits
 
-- **输出位深**：所有格式统一按 16-bit PCM 输出，送入可视化分析和车机音频系统。24-bit 的 FLAC / APE 可以播放，但输出时转成 16-bit。
-- **采样率**：按文件原始采样率输出，由车机音频系统重采样到硬件采样率。
-- **不支持**：DRM 加密的 WMA，DSD（`.dsf` `.dff`），以及上面没有列出的扩展名（如 `.aiff` `.wv` `.tta`）。
-- **截断或损坏的文件**：
-  - 截断的 APE / WMA（拷贝中断等）：时长按实际存在的数据计算，播完已有部分就切下一首。其他格式由 Media3 解析，仍按文件头声明的时长，缺失部分会静音走完。
-  - ALAC / APE / WMA 里零星的损坏数据包会被丢掉，继续播放；连续 5 秒都无法解码时放弃这一首，跳到下一首。
-  - 完全无法识别的文件（空文件、不是音频）直接跳过。
+- **Output bit depth**: every format is output as 16-bit PCM to the visualizer analysis and the
+  head unit's audio system. 24-bit FLAC and APE files play, but are converted to 16-bit on output.
+- **Sample rate**: output at the file's own sample rate; the head unit's audio system resamples
+  it to the hardware rate.
+- **Not supported**: DRM-protected WMA, DSD (`.dsf` `.dff`), and extensions not listed above
+  (such as `.aiff`, `.wv`, `.tta`).
+- **Truncated or damaged files**:
+  - Truncated APE / WMA (an interrupted copy and so on): the duration covers only the data that
+    is present, and playback moves to the next track when it runs out. Other formats are parsed
+    by Media3 and keep the duration the header declares; the missing part plays as silence.
+  - Occasional damaged packets in ALAC / APE / WMA are dropped and playback continues; if nothing
+    can be decoded for 5 seconds in a row, the track is abandoned and the next one plays.
+  - Files that cannot be recognized at all (empty files, not audio) are skipped.

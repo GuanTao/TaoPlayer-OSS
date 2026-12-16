@@ -1,6 +1,7 @@
 # TaoPlayer Contributor License Agreement
 
-This agreement is between you ("You") and the TaoPlayer project maintainers ("the Maintainers").
+This agreement is between you ("You") and Yantao Digital Intelligence Inc, which maintains the
+TaoPlayer project ("the Company").
 It applies to every Contribution You submit to the TaoPlayer project. You agree to it by stating so
 in a pull request, as described in [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -8,14 +9,14 @@ in a pull request, as described in [CONTRIBUTING.md](CONTRIBUTING.md).
    and other material, that You intentionally submit to the project, in a pull request, an issue,
    a patch or by any other means.
 
-2. **Copyright license.** You grant the Maintainers and the recipients of software distributed by
-   the Maintainers a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+2. **Copyright license.** You grant the Company and the recipients of software distributed by
+   the Company a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable
    license to reproduce, prepare derivative works of, publicly display, publicly perform,
    sublicense and distribute Your Contributions and such derivative works, under the Apache
    License 2.0 or under any other license, including proprietary licenses.
 
-3. **Patent license.** You grant the Maintainers and the recipients of software distributed by the
-   Maintainers a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable patent
+3. **Patent license.** You grant the Company and the recipients of software distributed by the
+   Company a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable patent
    license to make, have made, use, offer to sell, sell, import and otherwise transfer the work,
    where the license applies only to patent claims licensable by You that are necessarily
    infringed by Your Contribution alone or by its combination with the work to which it was
@@ -34,9 +35,9 @@ in a pull request, as described in [CONTRIBUTING.md](CONTRIBUTING.md).
 6. **No warranty.** Unless required by law, You provide Your Contributions "as is", without
    warranties or conditions of any kind.
 
-7. **No obligation.** The Maintainers are not required to use any Contribution.
+7. **No obligation.** The Company is not required to use any Contribution.
 
-8. **Notification.** You agree to tell the Maintainers if any of the representations above stops
+8. **Notification.** You agree to tell the Company if any of the representations above stops
    being accurate.
 
 Code in `codec/ffmpeg-android` that is ported from FFmpeg is licensed under the LGPL 2.1 or later.

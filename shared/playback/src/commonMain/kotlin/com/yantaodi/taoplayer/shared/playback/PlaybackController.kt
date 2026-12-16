@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 The TaoPlayer Authors
+ * Copyright 2026 Yantao Digital Intelligence Inc
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -74,7 +74,7 @@ interface PlaybackExtensions {
      */
     val contextResolvers: List<PlayContextResolver> get() = emptyList()
 
-    /** Voice words for smart lists / scenes ("放点安静的"), asked in order. */
+    /** Voice words for smart lists / scenes ("play something calm"), asked in order. */
     val voiceResolvers: List<VoiceQueryResolver> get() = emptyList()
 
     /** A library from the storage side is about to be applied or refreshed. */
@@ -452,7 +452,7 @@ class PlaybackController<I>(
             isUsb = isUsb,
             autoplayAllowed = autoplayAllowed
         )
-        // A held "放点安静的": the scene of this library
+        // A held "play something calm": the scene of this library
         if (heldVoice is VoiceRequest.InContext) {
             applyQueue(prepare(contextTracks(heldVoice.context)), 0, 0L, autoPlay, heldVoice.context)
             return
@@ -860,7 +860,7 @@ class PlaybackController<I>(
         if (startupPlayHoldApplies()) deferredSearchQuery = query?.trim()?.ifEmpty { null }
     }
 
-    /** The "就绪后自动播放" notice is obsolete once the held play starts (it would linger). */
+    /** The "plays when ready" notice is obsolete once the held play starts (it would linger). */
     private fun clearStartupPlayHeldBanner() {
         if (stickyErrorMessage == startupPlayHeldMessage) stickyErrorMessage = null
     }
