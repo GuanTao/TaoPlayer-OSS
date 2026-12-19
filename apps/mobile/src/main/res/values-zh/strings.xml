@@ -8,6 +8,7 @@
     <string name="action_pause">暂停</string>
     <string name="action_previous">上一首</string>
     <string name="action_next">下一首</string>
+    <string name="action_library">曲库</string>
     <string name="action_rescan">重新扫描</string>
     <string name="action_use_phone_music">使用手机里的音乐</string>
     <string name="action_use_demo">播放试听音轨</string>

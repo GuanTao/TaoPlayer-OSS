@@ -8,6 +8,7 @@
     <string name="action_pause">Pause</string>
     <string name="action_previous">Previous</string>
     <string name="action_next">Next</string>
+    <string name="action_library">Library</string>
     <string name="action_rescan">Rescan</string>
     <string name="action_use_phone_music">Use music on this phone</string>
     <string name="action_use_demo">Play demo tracks</string>

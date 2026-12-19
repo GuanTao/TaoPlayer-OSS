@@ -17,6 +17,7 @@
 package com.yantaodi.taoplayer.mobile
 
 import android.graphics.BitmapFactory
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -28,6 +29,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -50,6 +52,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -59,6 +62,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -101,16 +105,45 @@ fun MobileApp(runtime: TaoPlaybackRuntime, onUsePhoneMusic: () -> Unit) {
             val snapshot by runtime.playbackSnapshot.collectAsStateWithLifecycle()
             val storage by runtime.storageStatus.collectAsStateWithLifecycle()
             var tab by rememberSaveable { mutableIntStateOf(0) }
+            var nowPlayingOpen by rememberSaveable { mutableStateOf(false) }
 
-            Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
-                Header(
+            if (nowPlayingOpen) {
+                BackHandler { nowPlayingOpen = false }
+                NowPlayingScreen(
+                    runtime = runtime,
+                    track = snapshot.currentTrack,
+                    isPlaying = snapshot.isPlaying,
+                    positionMs = snapshot.positionMs,
+                    durationMs = snapshot.durationMs,
+                    onClose = { nowPlayingOpen = false },
+                )
+                return@Surface
+            }
+
+            Column(modifier = Modifier.fillMaxSize()) {
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    // The aurora behind the header, fading into the page
+                    AuroraStage(runtime, snapshot.currentTrack, Modifier.matchParentSize())
+                    Box(
+                        Modifier.matchParentSize().background(
+                            // Dimmed so the header text stays readable over bright waves
+                            Brush.verticalGradient(
+                                0f to Color.Black.copy(alpha = 0.45f),
+                                0.6f to Color.Black.copy(alpha = 0.55f),
+                                1f to MaterialTheme.colorScheme.background,
+                            )
+                        )
+                    )
+                    Header(
                     sourceLabel = storage.volumeLabel,
                     statusMessage = storage.statusMessage,
                     onPhoneStorage = storage.activeSource == StorageSourceType.LOCAL_MEDIA_STORE,
                     onUsePhoneMusic = onUsePhoneMusic,
                     onRescan = runtime::rescanActiveSource,
                     onUseDemo = runtime::switchToDemoTracks,
+                    modifier = Modifier.statusBarsPadding().padding(bottom = 24.dp),
                 )
+                }
                 PrimaryTabRow(selectedTabIndex = tab, containerColor = MaterialTheme.colorScheme.background) {
                     Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(stringResource(R.string.tab_tracks)) })
                     Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(stringResource(R.string.tab_folders)) })
@@ -128,6 +161,7 @@ fun MobileApp(runtime: TaoPlaybackRuntime, onUsePhoneMusic: () -> Unit) {
                     positionMs = snapshot.positionMs,
                     durationMs = snapshot.durationMs,
                     runtime = runtime,
+                    onOpen = { nowPlayingOpen = true },
                 )
             }
         }
@@ -142,8 +176,9 @@ private fun Header(
     onUsePhoneMusic: () -> Unit,
     onRescan: () -> Unit,
     onUseDemo: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+    Column(modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
         Text(stringResource(R.string.app_name), fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
         Text(sourceLabel, color = Accent, fontSize = 14.sp)
         if (!statusMessage.isNullOrBlank()) {
@@ -225,17 +260,9 @@ private fun NowPlayingBar(
     positionMs: Long,
     durationMs: Long,
     runtime: TaoPlaybackRuntime,
+    onOpen: () -> Unit,
 ) {
-    // The snapshot's position only moves on events; tick it while playing
-    var shownPosition by remember { mutableLongStateOf(positionMs) }
-    LaunchedEffect(positionMs, isPlaying) {
-        shownPosition = positionMs
-        val start = System.nanoTime()
-        while (isPlaying) {
-            delay(500)
-            shownPosition = positionMs + (System.nanoTime() - start) / 1_000_000
-        }
-    }
+    val shownPosition = rememberShownPosition(positionMs, isPlaying)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -252,7 +279,10 @@ private fun NowPlayingBar(
             )
         }
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(enabled = track != null, onClick = onOpen)
+                .padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (track != null) Cover(track, size = 52)
@@ -281,6 +311,89 @@ private fun NowPlayingBar(
                 runtime::togglePlayPause,
             )
             ControlButton(ControlIcon.NEXT, stringResource(R.string.action_next), runtime::skipNext)
+        }
+    }
+}
+
+/** The snapshot's position only moves on events; tick it while playing. */
+@Composable
+private fun rememberShownPosition(positionMs: Long, isPlaying: Boolean): Long {
+    var shown by remember { mutableLongStateOf(positionMs) }
+    LaunchedEffect(positionMs, isPlaying) {
+        shown = positionMs
+        val start = System.nanoTime()
+        while (isPlaying) {
+            delay(500)
+            shown = positionMs + (System.nanoTime() - start) / 1_000_000
+        }
+    }
+    return shown
+}
+
+/** Full screen: the aurora, with the cover, the title and the controls over it. */
+@Composable
+private fun NowPlayingScreen(
+    runtime: TaoPlaybackRuntime,
+    track: AudioTrack?,
+    isPlaying: Boolean,
+    positionMs: Long,
+    durationMs: Long,
+    onClose: () -> Unit,
+) {
+    val shownPosition = rememberShownPosition(positionMs, isPlaying)
+    Box(modifier = Modifier.fillMaxSize()) {
+        AuroraStage(runtime, track, Modifier.fillMaxSize())
+        Box(
+            Modifier.fillMaxSize().background(
+                Brush.verticalGradient(
+                    0.5f to Color.Transparent,
+                    1f to Color.Black.copy(alpha = 0.75f),
+                )
+            )
+        )
+        Column(
+            modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(),
+        ) {
+            TextButton(onClick = onClose, modifier = Modifier.padding(8.dp)) {
+                Text(stringResource(R.string.action_library))
+            }
+            Spacer(Modifier.weight(1f))
+            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp)) {
+                if (track != null) Cover(track, size = 96)
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    track?.displayTitle ?: stringResource(R.string.nothing_playing),
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (track != null) {
+                    Text(track.displayArtist, fontSize = 16.sp, color = Color.White.copy(alpha = 0.75f), maxLines = 1)
+                }
+                Spacer(Modifier.height(16.dp))
+                if (durationMs > 0) {
+                    LinearProgressIndicator(
+                        progress = { (shownPosition.toFloat() / durationMs).coerceIn(0f, 1f) },
+                        modifier = Modifier.fillMaxWidth(),
+                        color = Accent,
+                        trackColor = Color.White.copy(alpha = 0.2f),
+                        drawStopIndicator = {},
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                ) {
+                    ControlButton(ControlIcon.PREVIOUS, stringResource(R.string.action_previous), runtime::skipPrevious)
+                    ControlButton(
+                        if (isPlaying) ControlIcon.PAUSE else ControlIcon.PLAY,
+                        stringResource(if (isPlaying) R.string.action_pause else R.string.action_play),
+                        runtime::togglePlayPause,
+                    )
+                    ControlButton(ControlIcon.NEXT, stringResource(R.string.action_next), runtime::skipNext)
+                }
+            }
         }
     }
 }

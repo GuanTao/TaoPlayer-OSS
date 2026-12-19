@@ -20,9 +20,10 @@ plugins {
 }
 
 // Phone app for Android Auto: the open core on a phone. Android Auto draws the Car App templates
-// (TaoCarAppService) and talks to TaoMediaLibraryService; the phone itself shows a simple library
-// and player screen. No AAOS parts (no automotive features, Car App activity or USB forwarding),
-// and its own application id, so it installs next to the AAOS reference app.
+// (TaoCarAppService) and talks to TaoMediaLibraryService; the phone itself shows the library and a
+// player with the aurora of feature:visualizer (the car screen takes templates only). No AAOS
+// parts (no automotive features, Car App activity or USB forwarding), and its own application id,
+// so it installs next to the AAOS reference app.
 android {
     namespace = "com.yantaodi.taoplayer.mobile"
 
@@ -67,6 +68,7 @@ dependencies {
     implementation(project(":platform:android-storage"))
     implementation(project(":platform:android-media"))
     implementation(project(":platform:android-car"))
+    implementation(project(":feature:visualizer"))
 
     implementation(libs.androidx.car.app)
     implementation(libs.androidx.core.ktx)

@@ -5,8 +5,8 @@ behaves under Android Auto today and how to test it.
 
 The phone app is `apps:mobile` (`com.yantaodi.taoplayer.oss.mobile`). It has its own manifest
 with no AAOS parts (no automotive features, `android.car` library, `CarAppActivity` or USB
-forwarding), a phone screen, and phone wording for the storage strings. `apps:reference` stays
-the AAOS app.
+forwarding), a phone screen with the aurora visualizer, and phone wording for the storage
+strings. `apps:reference` stays the AAOS app.
 
 ## Test setup
 
@@ -37,6 +37,24 @@ Android Auto 18.2 binds `TaoCarAppService` (Car App Library, `androidx.car.app.c
 playing page as on AAOS while driving. Playback itself still goes through `TaoMediaLibraryService`
 and its Media3 session, which Android Auto also uses for the home screen media card, the
 steering wheel keys and voice commands.
+
+### No visualizer on the Android Auto screen
+
+The aurora visualizer that TaoPlayer shows on AAOS does not appear on an Android Auto car
+screen, and this is a platform rule, not a missing feature:
+
+- Under Android Auto the app runs on the phone, and the car screen only shows what Android Auto
+  draws. Media apps may use only Google's templates: lists, buttons, cover art, title and
+  artist. Drawing custom graphics on the car screen is open only to navigation apps (their map
+  surface).
+- On Android Automotive OS, TaoPlayer runs on the head unit's own system as a normal app, so it
+  can draw the aurora visualizer itself while the car is parked.
+
+The phone app therefore gives the car the template screens (browse, Now playing with cover art)
+and the full playback features, and shows the aurora on the phone's own screen instead: behind
+the header of the library, and full screen when you tap the player bar. It is the same OpenGL ES
+3 renderer as on AAOS, driven by the same audio analysis and using the stored atmosphere
+settings.
 
 Android Auto first probes `TaoCarAppService` as a `MediaBrowserService` (the app logs an
 `enforceInterface() expected 'androidx.car.app.ICarApp'` warning once); this has no visible
@@ -81,11 +99,16 @@ Findings:
 | Phone screen: the system permission dialog, then the phone's music | Pass |
 | Phone screen: Tracks and Folders tabs, play, pause, next, previous | Pass |
 | Phone screen in Chinese ("手机本地存储") | Pass |
+| Phone screen: aurora behind the header, full-screen aurora Now playing, Back to the library | Pass |
+| Car screen after adding the aurora: browse, keys (play/pause, play, next), voice | Pass |
 
 Notes:
 
 - Storage status messages are built in the language the app runs in; after a language change
   they stay in the old language until the app restarts.
+- After the app was force-stopped, the steering wheel keys did nothing until playback was started
+  once from the car (here by voice); after that they worked both ways. Ordinary use does not
+  force-stop the app.
 - Removing or replacing the app while Android Auto is connected shows "has encountered an
   unexpected error" on the car screen until the app is opened again.
 
@@ -112,3 +135,7 @@ Phone screen of `apps:mobile` (Pixel 8, scaled to half size):
 | :---: | :---: | :---: |
 | ![Phone screen](images/android-auto/11-phone-screen.png) | ![Demo tracks](images/android-auto/12-phone-screen-demo.png) | ![Chinese](images/android-auto/13-phone-screen-zh.png) |
 | Phone storage | Demo tracks | Chinese |
+
+| | |
+| :---: | :--- |
+| ![Aurora](images/android-auto/14-phone-aurora.png) | Full-screen aurora Now playing (tap the player bar). The car screen cannot show this; see [No visualizer on the Android Auto screen](#no-visualizer-on-the-android-auto-screen). |
