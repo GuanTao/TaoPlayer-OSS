@@ -1,7 +1,7 @@
 # Android Auto
 
-Status: **in progress** (planned for a release after 1.0.0). This page records how TaoPlayer
-behaves under Android Auto today and how to test it.
+Status: **supported** by the phone app (not in a release yet; 1.0.0 is AAOS only). This page
+records how TaoPlayer behaves under Android Auto and how to test it.
 
 The phone app is `apps:mobile` (`com.yantaodi.taoplayer.oss.mobile`). It has its own manifest
 with no AAOS parts (no automotive features, `android.car` library, `CarAppActivity` or USB

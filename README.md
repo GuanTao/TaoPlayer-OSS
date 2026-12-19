@@ -1,15 +1,24 @@
 # TaoPlayer
 
-An open-source music player for Android Automotive OS (AAOS) head units, with a shared core in
-Kotlin Multiplatform.
+An open-source music player for the car: one Kotlin Multiplatform core for Android Automotive OS
+(AAOS) head units and for Android Auto through the phone app, with iOS coming soon. On AAOS and
+on the phone it plays to an audio-reactive aurora visualizer.
 
-- Plays from built-in demo tracks, the head unit's local storage and USB drives (FAT32, read
+![The aurora visualizer on an AAOS head unit](docs/images/screenshots/aaos-aurora.png)
+
+| AAOS head unit | Android Auto car screen | Phone app |
+| :---: | :---: | :---: |
+| ![AAOS player](docs/images/screenshots/aaos-player.png) | ![Android Auto Now playing](docs/images/android-auto/10-phone-app-now-playing.png) | <img src="docs/images/android-auto/14-phone-aurora.png" alt="Phone app aurora" width="220"> |
+
+- Plays from built-in demo tracks, the device's local storage and USB drives (FAT32, read
   directly through libaums).
 - Decodes ALAC, APE and WMA with a bundled FFmpeg on top of the system decoders
   ([supported formats](docs/SUPPORTED_FORMATS.md)).
-- Works with the car's media center, the Car App Library templates while driving, and voice search.
+- Works with the car's media center, the Car App Library templates while driving, the steering
+  wheel keys and voice search.
 - Restores the last source and position at startup without starting playback on its own.
-- A full-screen visualizer stage (OpenGL ES 3.0, Compose Multiplatform UI) while parked.
+- A full-screen visualizer stage (OpenGL ES 3.0, Compose Multiplatform UI) while parked on AAOS,
+  and the same aurora on the phone app's screen.
 
 The shared logic (`shared:*`) builds for the JVM and iOS. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 for the modules and the extension points.
@@ -18,9 +27,18 @@ for the modules and the extension points.
 
 | Platform | Status |
 |---|---|
-| Android Automotive OS (Android 10 / API 29 and newer) | Supported |
-| Android Auto (phone projection) | In progress: the phone app `apps:mobile`; browse, playback, voice and steering wheel keys work on the DHU ([notes](docs/ANDROID_AUTO.md)) |
-| iOS and Apple CarPlay | Planned; the shared modules already compile for iOS |
+| Android Automotive OS (Android 10 / API 29 and newer) | Supported (`apps:reference`) |
+| Android Auto, with the phone app | Supported (`apps:mobile`, Android 10 / API 29 and newer; [notes](docs/ANDROID_AUTO.md)) |
+| iOS | Coming soon; the shared modules already compile for iOS |
+
+### Why there is no aurora on the Android Auto car screen
+
+Under Android Auto, TaoPlayer runs on the phone and the car screen shows only what Android Auto
+draws. Media apps may use only Google's templates (lists, buttons, cover art, title and artist);
+drawing custom graphics on the car screen is open only to navigation apps. So in an Android Auto
+car you get TaoPlayer's browse and Now playing screens, the steering wheel keys and voice, and
+the aurora plays on the phone's own screen. On Android Automotive OS, TaoPlayer runs on the head
+unit's own system as a normal app, so the aurora fills the car screen while parked.
 
 ## Building
 
@@ -38,7 +56,8 @@ Install `apps/reference/build/outputs/apk/debug/reference-debug.apk` on an AAOS 
 unit. The app id is `com.yantaodi.taoplayer.oss`. The phone app,
 `apps/mobile/build/outputs/apk/debug/mobile-debug.apk` (`com.yantaodi.taoplayer.oss.mobile`), runs
 on a phone and in Android Auto. Signed release APKs are attached to the
-[GitHub releases](https://github.com/GuanTao/TaoPlayer-OSS/releases).
+[GitHub releases](https://github.com/GuanTao/TaoPlayer-OSS/releases); 1.0.0 has the AAOS app, the
+phone app comes with the next release.
 
 ## Regression
 
