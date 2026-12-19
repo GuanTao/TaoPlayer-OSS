@@ -57,3 +57,4 @@ include(":codec:ffmpeg-android")
 include(":feature:visualizer")
 // Reference app: the AAOS player built from the modules above
 include(":apps:reference")
+include(":apps:mobile")

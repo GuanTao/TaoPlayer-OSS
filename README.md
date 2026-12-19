@@ -19,7 +19,7 @@ for the modules and the extension points.
 | Platform | Status |
 |---|---|
 | Android Automotive OS (Android 10 / API 29 and newer) | Supported |
-| Android Auto (phone projection) | In progress: browse, playback, voice and steering wheel keys work on the DHU ([notes](docs/ANDROID_AUTO.md)) |
+| Android Auto (phone projection) | In progress: the phone app `apps:mobile`; browse, playback, voice and steering wheel keys work on the DHU ([notes](docs/ANDROID_AUTO.md)) |
 | iOS and Apple CarPlay | Planned; the shared modules already compile for iOS |
 
 ## Building
@@ -28,13 +28,16 @@ Requirements: JDK 17 or newer (Gradle downloads the JDK 11 toolchain the modules
 the Android SDK with platform 37, and NDK 28.2.13676358.
 
 ```sh
-./gradlew :apps:reference:assembleDebug          # the reference app
+./gradlew :apps:reference:assembleDebug          # the reference app (AAOS)
+./gradlew :apps:mobile:assembleDebug             # the phone app (Android Auto)
 ./gradlew testDebugUnitTest jvmTest testAndroidHostTest
 ./gradlew compileKotlinIosArm64                  # iOS klibs; linking a framework needs a Mac
 ```
 
 Install `apps/reference/build/outputs/apk/debug/reference-debug.apk` on an AAOS emulator or head
-unit. The app id is `com.yantaodi.taoplayer.oss`. Signed release APKs are attached to the
+unit. The app id is `com.yantaodi.taoplayer.oss`. The phone app,
+`apps/mobile/build/outputs/apk/debug/mobile-debug.apk` (`com.yantaodi.taoplayer.oss.mobile`), runs
+on a phone and in Android Auto. Signed release APKs are attached to the
 [GitHub releases](https://github.com/GuanTao/TaoPlayer-OSS/releases).
 
 ## Regression

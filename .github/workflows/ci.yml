@@ -41,8 +41,8 @@ jobs:
           ./gradlew --console=plain compileKotlinIosArm64 compileKotlinIosSimulatorArm64
           compileTestKotlinIosSimulatorArm64
 
-      - name: Reference app release build and lint
-        run: ./gradlew --console=plain :apps:reference:assembleRelease :apps:reference:lintDebug
+      - name: App release builds and lint
+        run: ./gradlew --console=plain :apps:reference:assembleRelease :apps:reference:lintDebug :apps:mobile:assembleRelease :apps:mobile:lintDebug
 
       - name: Upload test and lint reports
         if: failure()

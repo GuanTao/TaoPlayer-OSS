@@ -1,0 +1,27 @@
+<resources>
+    <string name="app_name">TaoPlayer 开源版</string>
+    <string name="media_library_label">TaoPlayer 开源版曲库</string>
+
+    <string name="tab_tracks">全部曲目</string>
+    <string name="tab_folders">文件夹</string>
+    <string name="action_play">播放</string>
+    <string name="action_pause">暂停</string>
+    <string name="action_previous">上一首</string>
+    <string name="action_next">下一首</string>
+    <string name="action_rescan">重新扫描</string>
+    <string name="action_use_phone_music">使用手机里的音乐</string>
+    <string name="action_use_demo">播放试听音轨</string>
+    <string name="nothing_playing">选一首歌开始播放</string>
+    <string name="android_auto_hint">连接 Android Auto 后即可在车上使用 TaoPlayer。</string>
+    <string name="audio_permission_denied">未获得音乐访问权限，继续播放内置试听音轨</string>
+    <plurals name="folder_track_count">
+        <item quantity="other">%d 首</item>
+    </plurals>
+
+    <!-- platform/android-storage 的存储文案是按车机写的，手机版改成手机的说法 -->
+    <string name="storage_local_library">手机本地存储</string>
+    <string name="storage_exfat_guidance">当前 U 盘可能为 exFAT 或 NTFS 格式。TaoPlayer 直接读取 U 盘，需要 FAT32 格式；若手机能自行挂载该 U 盘，也可尝试切换至「手机本地存储」扫描。</string>
+    <string name="storage_need_audio_permission">请先授予音频存储权限以扫描手机里的音乐</string>
+    <string name="storage_local_empty">手机里暂未发现音频文件，已保持试听音轨</string>
+    <string name="storage_usb_allow_prompt">请在系统弹窗中允许 TaoPlayer 访问 USB 音乐设备</string>
+</resources>

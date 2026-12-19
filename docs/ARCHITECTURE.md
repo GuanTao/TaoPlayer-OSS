@@ -8,6 +8,7 @@ codec module, the visualizer stage and a reference app that builds all of it int
 
 ```
 apps/reference            Reference AAOS app (com.yantaodi.taoplayer.oss)
+apps/mobile               Phone app for Android Auto (com.yantaodi.taoplayer.oss.mobile)
 feature/visualizer        Visualizer stage: KMP + Compose Multiplatform, OpenGL ES renderer on Android
 platform/android-media    Media3 playback runtime, MediaLibraryService, cover art provider
 platform/android-storage  USB drives (libaums), local media store, database driver

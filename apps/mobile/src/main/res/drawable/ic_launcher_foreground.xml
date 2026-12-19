@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TaoPlayer launcher foreground: aura ring around five spectrum bars. Everything stays inside the
+     66dp safe zone (ring outer radius 28.25 of 33). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M54,54m-26,0a26,26 0,1 1,52 0a26,26 0,1 1,-52 0"
+        android:strokeWidth="4.5">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="sweep"
+                android:centerX="54"
+                android:centerY="54">
+                <item android:offset="0" android:color="#FF38BDF8" />
+                <item android:offset="0.35" android:color="#FFA78BFA" />
+                <item android:offset="0.65" android:color="#FFF472B6" />
+                <item android:offset="1" android:color="#FF38BDF8" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M40,51L40,57"
+        android:strokeWidth="4"
+        android:strokeLineCap="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="40"
+                android:startY="41"
+                android:endX="40"
+                android:endY="67"
+                android:startColor="#FFFFFFFF"
+                android:endColor="#FF7DD3FC" />
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M47,47L47,61"
+        android:strokeWidth="4"
+        android:strokeLineCap="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="47"
+                android:startY="41"
+                android:endX="47"
+                android:endY="67"
+                android:startColor="#FFFFFFFF"
+                android:endColor="#FF7DD3FC" />
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M54,43L54,65"
+        android:strokeWidth="4"
+        android:strokeLineCap="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="54"
+                android:startY="41"
+                android:endX="54"
+                android:endY="67"
+                android:startColor="#FFFFFFFF"
+                android:endColor="#FF7DD3FC" />
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M61,48L61,60"
+        android:strokeWidth="4"
+        android:strokeLineCap="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="61"
+                android:startY="41"
+                android:endX="61"
+                android:endY="67"
+                android:startColor="#FFFFFFFF"
+                android:endColor="#FF7DD3FC" />
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M68,52L68,56"
+        android:strokeWidth="4"
+        android:strokeLineCap="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="68"
+                android:startY="41"
+                android:endX="68"
+                android:endY="67"
+                android:startColor="#FFFFFFFF"
+                android:endColor="#FF7DD3FC" />
+        </aapt:attr>
+    </path>
+</vector>

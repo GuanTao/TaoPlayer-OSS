@@ -1,0 +1,28 @@
+<resources>
+    <string name="app_name">TaoPlayer OSS</string>
+    <string name="media_library_label">TaoPlayer OSS Library</string>
+
+    <string name="tab_tracks">Tracks</string>
+    <string name="tab_folders">Folders</string>
+    <string name="action_play">Play</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_previous">Previous</string>
+    <string name="action_next">Next</string>
+    <string name="action_rescan">Rescan</string>
+    <string name="action_use_phone_music">Use music on this phone</string>
+    <string name="action_use_demo">Play demo tracks</string>
+    <string name="nothing_playing">Pick a track to start</string>
+    <string name="android_auto_hint">Connect to Android Auto to use TaoPlayer in the car.</string>
+    <string name="audio_permission_denied">No access to music. Playing the built-in demo tracks</string>
+    <plurals name="folder_track_count">
+        <item quantity="one">%d track</item>
+        <item quantity="other">%d tracks</item>
+    </plurals>
+
+    <!-- Phone wording for the storage strings of platform/android-storage (written for a car) -->
+    <string name="storage_local_library">Phone storage</string>
+    <string name="storage_exfat_guidance">This drive may be formatted as exFAT or NTFS. TaoPlayer reads USB drives directly and needs FAT32. If your phone mounts the drive itself, you can also try \"Phone storage\".</string>
+    <string name="storage_need_audio_permission">Allow access to music and audio to scan the music on this phone</string>
+    <string name="storage_local_empty">No audio files on this phone. Still playing the demo tracks</string>
+    <string name="storage_usb_allow_prompt">Allow TaoPlayer to access the USB music drive in the system dialog</string>
+</resources>

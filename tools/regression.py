@@ -17,8 +17,8 @@ TaoPlayer OSS regression runner: run it before every change (see CONTRIBUTING.md
 
 Layers:
   jvm     L1  all JVM unit tests, summarized from the JUnit XML reports; iOS targets compile
-  build   L2  R8 release build of the reference app, lint, 16 KB zipalign check, signed with the
-              debug key
+  build   L2  R8 release builds of the reference and phone apps, lint, 16 KB zipalign check
+              (reference APK), signed with the debug key
   device  L3  instrumented tests (MediaControllerQaTest, database upgrade, FFmpeg codecs)
               plus a scripted smoke test of the release APK on an AAOS emulator:
               media center connect (MA-1: no autoplay), visualizer launch, voice search play,
@@ -153,7 +153,8 @@ def sign_apk(unsigned, out):
 
 
 def layer_build():
-    proc = gradle(":apps:reference:assembleRelease", ":apps:reference:lintDebug")
+    proc = gradle(":apps:reference:assembleRelease", ":apps:reference:lintDebug",
+                  ":apps:mobile:assembleRelease", ":apps:mobile:lintDebug")
     record("L2 release build + lint", proc.returncode == 0)
     if proc.returncode != 0:
         return
