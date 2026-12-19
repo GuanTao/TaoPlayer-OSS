@@ -19,7 +19,7 @@ for the modules and the extension points.
 | Platform | Status |
 |---|---|
 | Android Automotive OS (Android 10 / API 29 and newer) | Supported |
-| Android Auto (phone projection) | Planned |
+| Android Auto (phone projection) | In progress: browse, playback, voice and steering wheel keys work on the DHU ([notes](docs/ANDROID_AUTO.md)) |
 | iOS and Apple CarPlay | Planned; the shared modules already compile for iOS |
 
 ## Building
