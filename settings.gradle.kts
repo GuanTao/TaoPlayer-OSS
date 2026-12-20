@@ -54,7 +54,11 @@ include(":platform:android-storage")
 include(":platform:android-media")
 include(":platform:android-car")
 include(":codec:ffmpeg-android")
+// iOS platform layer (Kotlin, iOS targets only), see docs/IOS.md
+include(":platform:ios-media")
 include(":feature:visualizer")
 // Reference app: the AAOS player built from the modules above
 include(":apps:reference")
 include(":apps:mobile")
+// The TaoShared framework that the iOS app (apps/ios, an Xcode project) links
+include(":apps:ios-shared")

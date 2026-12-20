@@ -9,11 +9,13 @@ codec module, the visualizer stage and a reference app that builds all of it int
 ```
 apps/reference            Reference AAOS app (com.yantaodi.taoplayer.oss)
 apps/mobile               Phone app for Android Auto (com.yantaodi.taoplayer.oss.mobile)
+apps/ios                  iOS app shell (Swift, XcodeGen) and apps/ios-shared, the TaoShared framework
 feature/visualizer        Visualizer stage: KMP + Compose Multiplatform, OpenGL ES renderer on Android
 platform/android-media    Media3 playback runtime, MediaLibraryService, cover art provider
 platform/android-storage  USB drives (libaums), local media store, database driver
 platform/android-car      Car App Library templates
 codec/ffmpeg-android      FFmpeg decoders (ALAC / APE / WMA) and the APE / ASF extractors
+platform/ios-media        iOS: AVAudioEngine engine, audio session, Now Playing, Documents source
 shared/foundation         Logging, clocks, hashing, dispatchers
 shared/model              Tracks, play contexts, visual and audio models
 shared/database           Track cache and resume points on androidx.sqlite
@@ -27,7 +29,8 @@ build-logic               Gradle convention plugins
 `shared:*` modules are Kotlin Multiplatform (JVM, iosArm64, iosSimulatorArm64) and use no Android
 API. `feature:visualizer` is KMP with an Android target; its stage UI lives in `commonMain`, and the
 platform parts (the GL canvas, the license overlay) are `expect` / `actual` in `StagePlatform.kt`.
-`platform:*` and `codec:*` are Android only.
+`platform:android-*` and `codec:*` are Android only; `platform:ios-media` and `apps:ios-shared` are
+Kotlin for iOS only (see [IOS.md](IOS.md)).
 
 Dependencies point one way: `apps` -> `feature` / `platform` -> `shared`. Nothing in `shared`
 depends on a platform module.

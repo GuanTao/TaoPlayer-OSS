@@ -1,0 +1,9 @@
+// Copyright 2026 Yantao Digital Intelligence Inc
+// SPDX-License-Identifier: Apache-2.0
+//
+// Build settings shared by Debug and Release. The developer team for device builds goes in
+// Local.xcconfig next to this file (not committed):
+//
+//     DEVELOPMENT_TEAM = ABCDE12345
+
+#include? "Local.xcconfig"
