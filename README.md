@@ -1,8 +1,16 @@
 # TaoPlayer
 
-An open-source music player for the car: one Kotlin Multiplatform core for Android Automotive OS
-(AAOS) head units and for Android Auto through the phone app, with an iOS app in development. On
-AAOS and on the phone it plays to an audio-reactive aurora visualizer.
+**One codebase. Three platforms. Built for the car.**
+
+TaoPlayer is an open-source music player that runs on Android Automotive OS (AAOS) head units, on
+Android phones with Android Auto, and on iPhone, all from one shared Kotlin Multiplatform core.
+The playback rules, the music library, the car browse tree and the audio analysis are written once
+and run on all three, and the AAOS head unit and the iPhone share the same player stage. On AAOS
+and on the Android phone it plays to an audio-reactive aurora visualizer.
+
+Very few open-source players cover the car head unit, the phone in the car and the iPhone with
+one shared code base. TaoPlayer is one of them, and it is open source under the Apache License 2.0
+(the bundled FFmpeg under the LGPL).
 
 ![The aurora visualizer on an AAOS head unit](docs/images/screenshots/aaos-aurora.png)
 
@@ -20,8 +28,22 @@ AAOS and on the phone it plays to an audio-reactive aurora visualizer.
 - A full-screen visualizer stage (OpenGL ES 3.0, Compose Multiplatform UI) while parked on AAOS,
   and the same aurora on the phone app's screen.
 
-The shared logic (`shared:*`) builds for the JVM and iOS. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-for the modules and the extension points.
+## One core, every screen in the car
+
+| Written once, in `shared:*` and `feature:visualizer` | AAOS | Android phone + Android Auto | iOS |
+|---|:---:|:---:|:---:|
+| Playback rules: queue, shuffle and repeat, resume points, no autoplay at startup, bad-file skips | ✓ | ✓ | ✓ |
+| Library, track cache and storage state machine | ✓ | ✓ | ✓ |
+| Car browse tree: folders, all tracks, genres | ✓ | ✓ | ✓ (CarPlay) |
+| Real-time spectrum, beat and BPM analysis | ✓ | ✓ | ✓ |
+| Player stage: library drawer, playback controls, presets (Compose Multiplatform) | ✓ | | ✓ |
+| Aurora visualizer | ✓ | ✓ | Planned (Metal) |
+
+Each platform adds only what its system requires: Media3 and the Car App Library on Android;
+AVAudioEngine, the system's Now Playing controls and CarPlay templates on iOS, written in Kotlin
+against Apple's frameworks with a Swift shell of under 100 lines. The Linux CI compiles every
+line of that Kotlin for iOS on every pull request. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+for the modules and the extension points, and [docs/IOS.md](docs/IOS.md) for the iOS design.
 
 ## Platforms
 
@@ -29,7 +51,13 @@ for the modules and the extension points.
 |---|---|
 | Android Automotive OS (Android 10 / API 29 and newer) | Supported (`apps:reference`) |
 | Android Auto, with the phone app | Supported (`apps:mobile`, Android 10 / API 29 and newer; [notes](docs/ANDROID_AUTO.md)) |
-| iOS, with CarPlay | In development (`apps/ios`; [design and status](docs/IOS.md)) |
+| iOS 16 and newer, with CarPlay | Preview (`apps/ios`): builds on a Mac and runs in the iOS simulator; [status and roadmap](docs/IOS.md) |
+
+The iOS preview plays the music you copy into TaoPlayer's folder in the Files app (MP3, AAC, ALAC,
+FLAC, WAV and more, decoded by iOS), with lock screen and Control Center controls and the shared
+player stage. Not there yet: builds for real iPhones and the App Store, CarPlay on a real car
+(it needs Apple's CarPlay audio permission; it can be tried in the simulator), the aurora on iOS
+(a Metal renderer is planned), and APE / WMA, which need FFmpeg.
 
 ### Why there is no aurora on the Android Auto car screen
 
@@ -58,6 +86,14 @@ unit. The app id is `com.yantaodi.taoplayer.oss`. The phone app,
 on a phone and in Android Auto. Signed release APKs are attached to the
 [GitHub releases](https://github.com/GuanTao/TaoPlayer-OSS/releases); 1.0.0 has the AAOS app, the
 phone app comes with the next release.
+
+The iOS app needs a Mac with Xcode, a JDK 17 or newer and [XcodeGen](https://github.com/yonaskolb/XcodeGen):
+
+```sh
+apps/ios/build.sh all                            # Kotlin tests on the simulator, then build and launch the app
+```
+
+`apps/ios/build.sh` also takes `test`, `build` or `run`; see [docs/IOS.md](docs/IOS.md#8-building-and-testing).
 
 ## Regression
 
