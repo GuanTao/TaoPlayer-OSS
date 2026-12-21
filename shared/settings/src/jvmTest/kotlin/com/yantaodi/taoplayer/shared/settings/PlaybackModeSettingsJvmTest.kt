@@ -21,8 +21,10 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import okio.Path.Companion.toOkioPath
@@ -37,21 +39,30 @@ class PlaybackModeSettingsJvmTest {
     private val dir: File = Files.createTempDirectory("tao-settings").toFile()
     private val scopes = mutableListOf<CoroutineScope>()
 
-    // One DataStore per file and scope; a new scope after cancelling the old one = a new process
+    // One DataStore per file and scope; a new scope after closing the old one = a new process
     private fun open(): PlaybackModeSettings = PlaybackModeSettings(store())
 
     private fun store() = CoroutineScope(Dispatchers.IO + SupervisorJob()).let { scope ->
-        scopes.forEach { it.cancel() }
-        scopes.clear()
+        closeStores()
         scopes += scope
         PreferenceDataStoreFactory.createWithPath(scope = scope) {
             File(dir, "${PlaybackModeSettings.STORE_NAME}.preferences_pb").toOkioPath()
         }
     }
 
+    /**
+     * Cancels the open stores and waits until they are closed. DataStore releases its file only
+     * when the store's scope has completed; cancel() alone returns before that, and opening the
+     * same file again in that window throws "multiple DataStores active for the same file".
+     */
+    private fun closeStores() = runBlocking {
+        scopes.forEach { it.coroutineContext[Job]?.cancelAndJoin() }
+        scopes.clear()
+    }
+
     @AfterTest
     fun tearDown() {
-        scopes.forEach { it.cancel() }
+        closeStores()
         dir.deleteRecursively()
     }
 
