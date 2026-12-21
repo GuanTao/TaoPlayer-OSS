@@ -746,6 +746,10 @@ private fun BottomPlaybackHud(
             // The wide row holds info + shuffle / transport / repeat + library / studio; below this
             // the title would be squeezed to nothing, so use the two-row layout instead
             val isWide = maxWidth >= 900.dp
+            // The two-row layout is sized for a 420dp wide HUD; on narrower ones (a phone in
+            // portrait: about 310dp on a 402pt iPhone) it shrinks with the width, else the five
+            // transport buttons overflow their row and the title is squeezed to nothing
+            val u = (maxWidth / 420.dp).coerceIn(0.65f, 1f)
             val accent = Color(track?.accentColorHex ?: 0xFF00D2FF)
             val secondary = Color(track?.secondaryColorHex ?: 0xFF7B2CBF)
 
@@ -923,7 +927,7 @@ private fun BottomPlaybackHud(
                         }
                     }
                 } else {
-                    // Portrait / Compact Car Screen: 2-row spacious adaptive layout
+                    // Portrait / Compact Car Screen: 2-row spacious adaptive layout, scaled by u
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
@@ -932,15 +936,15 @@ private fun BottomPlaybackHud(
                             artwork = currentArtwork,
                             accent = accent,
                             secondary = secondary,
-                            sizeDp = 64,
+                            sizeDp = (64 * u).toInt(),
                             cornerDp = 14
                         )
-                        Spacer(Modifier.width(12.dp))
+                        Spacer(Modifier.width(12.dp * u))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = track?.displayTitle ?: stringResource(Res.string.no_track),
                                 color = Color.White,
-                                fontSize = 24.sp,
+                                fontSize = (24 * u.coerceAtLeast(0.85f)).sp,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -948,18 +952,18 @@ private fun BottomPlaybackHud(
                             Text(
                                 text = "${track?.displayArtist ?: "TaoPlayer"} · ${track?.formatBadge.orEmpty()}",
                                 color = Color.White.copy(alpha = 0.72f),
-                                fontSize = 18.sp,
+                                fontSize = (18 * u.coerceAtLeast(0.85f)).sp,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
                         }
-                        Spacer(Modifier.width(8.dp))
-                        ShuffleButton(playback.shuffleEnabled, sizeDp = 60, onClick = onToggleShuffle)
-                        Spacer(Modifier.width(8.dp))
-                        RepeatButton(playback.repeatMode, sizeDp = 60, onClick = onCycleRepeat)
+                        Spacer(Modifier.width(8.dp * u))
+                        ShuffleButton(playback.shuffleEnabled, sizeDp = (60 * u).toInt(), onClick = onToggleShuffle)
+                        Spacer(Modifier.width(8.dp * u))
+                        RepeatButton(playback.repeatMode, sizeDp = (60 * u).toInt(), onClick = onCycleRepeat)
                     }
 
-                    Spacer(Modifier.height(14.dp))
+                    Spacer(Modifier.height(14.dp * u))
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -970,27 +974,27 @@ private fun BottomPlaybackHud(
                             onClick = onOpenLibrary,
                             modifier = Modifier
                                 .focusRing(RoundedCornerShape(16.dp))
-                                .size(68.dp)
+                                .size(68.dp * u)
                                 .clip(RoundedCornerShape(16.dp))
                                 .background(Color.White.copy(alpha = 0.10f))
                         ) {
-                            Icon(Icons.AutoMirrored.Rounded.QueueMusic, stringResource(Res.string.cd_library), tint = Color.White, modifier = Modifier.size(32.dp))
+                            Icon(Icons.AutoMirrored.Rounded.QueueMusic, stringResource(Res.string.cd_library), tint = Color.White, modifier = Modifier.size(32.dp * u))
                         }
                         IconButton(
                             onClick = onPrevious,
                             modifier = Modifier
                                 .focusRing(CircleShape)
-                                .size(76.dp)
+                                .size(76.dp * u)
                                 .clip(CircleShape)
                                 .background(Color.White.copy(alpha = 0.10f))
                         ) {
-                            Icon(Icons.Rounded.SkipPrevious, stringResource(Res.string.cd_previous), tint = Color.White, modifier = Modifier.size(38.dp))
+                            Icon(Icons.Rounded.SkipPrevious, stringResource(Res.string.cd_previous), tint = Color.White, modifier = Modifier.size(38.dp * u))
                         }
                         IconButton(
                             onClick = onTogglePlayPause,
                             modifier = Modifier
                                 .focusRing(CircleShape)
-                                .size(88.dp)
+                                .size(88.dp * u)
                                 .clip(CircleShape)
                                 .background(Color.White)
                                 .beatPulseRing(beatPulse)
@@ -999,29 +1003,29 @@ private fun BottomPlaybackHud(
                                 imageVector = if (playback.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                                 contentDescription = stringResource(if (playback.isPlaying) Res.string.cd_pause else Res.string.cd_play),
                                 tint = Color(0xFF060B17),
-                                modifier = Modifier.size(46.dp)
+                                modifier = Modifier.size(46.dp * u)
                             )
                         }
                         IconButton(
                             onClick = onNext,
                             modifier = Modifier
                                 .focusRing(CircleShape)
-                                .size(76.dp)
+                                .size(76.dp * u)
                                 .clip(CircleShape)
                                 .background(Color.White.copy(alpha = 0.10f))
                         ) {
-                            Icon(Icons.Rounded.SkipNext, stringResource(Res.string.cd_next), tint = Color.White, modifier = Modifier.size(38.dp))
+                            Icon(Icons.Rounded.SkipNext, stringResource(Res.string.cd_next), tint = Color.White, modifier = Modifier.size(38.dp * u))
                         }
                         IconButton(
                             onClick = onOpenStudio,
                             modifier = Modifier
                                 .focusRing(RoundedCornerShape(16.dp))
-                                .size(68.dp)
+                                .size(68.dp * u)
                                 .clip(RoundedCornerShape(16.dp))
                                 .background(Color(0xFF0EA5E9).copy(alpha = 0.30f))
                                 .border(1.dp, Color(0xFF38BDF8).copy(alpha = 0.55f), RoundedCornerShape(16.dp))
                         ) {
-                            Icon(Icons.Rounded.Tune, stringResource(Res.string.studio_title), tint = Color.White, modifier = Modifier.size(32.dp))
+                            Icon(Icons.Rounded.Tune, stringResource(Res.string.studio_title), tint = Color.White, modifier = Modifier.size(32.dp * u))
                         }
                     }
                 }
