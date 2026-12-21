@@ -9,17 +9,40 @@
 #   apps/ios/build.sh run       build, install and launch it on a booted simulator
 #   apps/ios/build.sh all       test, then run
 #
-# SIMULATOR picks the device (default "iPhone 16"). Needs Xcode, a JDK 17+ and XcodeGen.
+# SIMULATOR picks the device (default: the booted iPhone, else the first available one).
+# Needs Xcode, a JDK 17+ and XcodeGen.
 set -eu
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 IOS="$ROOT/apps/ios"
-SIMULATOR="${SIMULATOR:-iPhone 16}"
 BUNDLE_ID="com.yantaodi.taoplayer.oss"
 DERIVED="$IOS/build/DerivedData"
 
 need() {
     command -v "$1" >/dev/null 2>&1 || { echo "Missing $1: $2" >&2; exit 1; }
+}
+
+# xcode-select may point at the Command Line Tools; use Xcode.app when it is there.
+if [ -z "${DEVELOPER_DIR:-}" ] && ! xcodebuild -version >/dev/null 2>&1 && [ -d /Applications/Xcode.app ]; then
+    export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+fi
+
+# Sets SIMULATOR (a name) and UDID. SIMULATOR may be given; otherwise the booted iPhone,
+# else the first available iPhone. A UDID is used from here on, since "booted" is ambiguous
+# when more than one simulator is running.
+pick_simulator() {
+    [ -z "${UDID:-}" ] || return 0
+    list="$(xcrun simctl list devices available | grep -E '^ +iPhone|^ +iPad')"
+    if [ -n "${SIMULATOR:-}" ]; then
+        line="$(printf '%s\n' "$list" | grep -F "    $SIMULATOR (" | head -1)"
+    else
+        line="$(printf '%s\n' "$list" | grep -E '^ +iPhone.*\(Booted\)' | head -1)"
+        [ -n "$line" ] || line="$(printf '%s\n' "$list" | grep -E '^ +iPhone' | head -1)"
+    fi
+    [ -n "$line" ] || { echo "No simulator named '${SIMULATOR:-iPhone}'; add one in Xcode" >&2; exit 1; }
+    UDID="$(printf '%s\n' "$line" | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')"
+    SIMULATOR="$(printf '%s\n' "$line" | sed -E 's/^ +//; s/ \([0-9A-F-]{36}\).*//')"
+    echo "Simulator: $SIMULATOR ($UDID)"
 }
 
 kotlin_tests() {
@@ -29,19 +52,23 @@ kotlin_tests() {
 build_app() {
     need xcodegen "install it with 'brew install xcodegen'"
     need xcodebuild "install Xcode"
+    pick_simulator
     (cd "$IOS" && xcodegen generate)
     xcodebuild -project "$IOS/TaoPlayer.xcodeproj" -scheme TaoPlayer -configuration Debug \
-        -destination "platform=iOS Simulator,name=$SIMULATOR" -derivedDataPath "$DERIVED" build
+        -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$DERIVED" build
 }
 
 run_app() {
     build_app
-    xcrun simctl boot "$SIMULATOR" 2>/dev/null || true
-    open -a Simulator
-    xcrun simctl install booted "$DERIVED/Build/Products/Debug-iphonesimulator/TaoPlayer.app"
-    xcrun simctl launch booted "$BUNDLE_ID"
+    xcrun simctl boot "$UDID" 2>/dev/null || true
+    xcrun simctl bootstatus "$UDID" >/dev/null 2>&1 || true
+    # The simulator window: Simulator.app, or DeviceHub.app from Xcode 27 on. Optional.
+    open -a Simulator 2>/dev/null || open -a DeviceHub 2>/dev/null \
+        || open "${DEVELOPER_DIR:-$(xcode-select -p)}/../Applications/DeviceHub.app" 2>/dev/null || true
+    xcrun simctl install "$UDID" "$DERIVED/Build/Products/Debug-iphonesimulator/TaoPlayer.app"
+    xcrun simctl launch "$UDID" "$BUNDLE_ID"
     echo "Documents folder for test music:"
-    echo "  $(xcrun simctl get_app_container booted "$BUNDLE_ID" data)/Documents"
+    echo "  $(xcrun simctl get_app_container "$UDID" "$BUNDLE_ID" data)/Documents"
 }
 
 case "${1:-all}" in
