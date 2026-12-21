@@ -1,8 +1,8 @@
 # TaoPlayer
 
 An open-source music player for the car: one Kotlin Multiplatform core for Android Automotive OS
-(AAOS) head units and for Android Auto through the phone app, with iOS coming soon. On AAOS and
-on the phone it plays to an audio-reactive aurora visualizer.
+(AAOS) head units and for Android Auto through the phone app, with an iOS app in development. On
+AAOS and on the phone it plays to an audio-reactive aurora visualizer.
 
 ![The aurora visualizer on an AAOS head unit](docs/images/screenshots/aaos-aurora.png)
 
@@ -29,7 +29,7 @@ for the modules and the extension points.
 |---|---|
 | Android Automotive OS (Android 10 / API 29 and newer) | Supported (`apps:reference`) |
 | Android Auto, with the phone app | Supported (`apps:mobile`, Android 10 / API 29 and newer; [notes](docs/ANDROID_AUTO.md)) |
-| iOS | Coming soon; the shared modules already compile for iOS |
+| iOS, with CarPlay | In development (`apps/ios`; [design and status](docs/IOS.md)) |
 
 ### Why there is no aurora on the Android Auto car screen
 

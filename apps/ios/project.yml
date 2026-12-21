@@ -1,0 +1,100 @@
+# Copyright 2026 Yantao Digital Intelligence Inc
+# SPDX-License-Identifier: Apache-2.0
+#
+# XcodeGen spec of the iOS app (docs/IOS.md, section 8). Generate the project with
+#
+#     cd apps/ios && xcodegen generate
+#
+# TaoPlayer.xcodeproj and TaoPlayer/Info.plist are generated (not committed). The Kotlin side is the
+# TaoShared framework (apps/ios-shared), built by Gradle in the pre-build script.
+name: TaoPlayer
+options:
+  bundleIdPrefix: com.yantaodi
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+
+targets:
+  TaoPlayer:
+    type: application
+    platform: iOS
+    sources:
+      - path: TaoPlayer
+        excludes:
+          - Info.plist
+    configFiles:
+      Debug: Config/TaoPlayer.xcconfig
+      Release: Config/TaoPlayer.xcconfig
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.yantaodi.taoplayer.oss
+        PRODUCT_NAME: TaoPlayer
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        # iPhone only: CarPlay runs from the iPhone, and the stage has no iPad layout yet
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO
+        # Where embedAndSignAppleFrameworkForXcode puts TaoShared.framework
+        FRAMEWORK_SEARCH_PATHS:
+          - "$(inherited)"
+          - "$(SRCROOT)/../ios-shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
+        OTHER_LDFLAGS:
+          - "$(inherited)"
+          - "-framework"
+          - "TaoShared"
+        # The Gradle script writes into the repository's build folders
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        # CarPlay audio entitlement: simulator only until Apple grants it to the account
+        "CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]": TaoPlayer/CarPlay.entitlements
+        CODE_SIGN_STYLE: Automatic
+    preBuildScripts:
+      - name: Build TaoShared (Kotlin)
+        basedOnDependencyAnalysis: false
+        script: |
+          set -e
+          # Xcode starts scripts with a minimal environment: find a JDK to start Gradle with
+          if [ -z "$JAVA_HOME" ] && [ -x /usr/libexec/java_home ]; then
+            JAVA_HOME="$(/usr/libexec/java_home 2>/dev/null || true)"
+            export JAVA_HOME
+          fi
+          cd "$SRCROOT/../.."
+          ./gradlew --console=plain :apps:ios-shared:embedAndSignAppleFrameworkForXcode
+    info:
+      path: TaoPlayer/Info.plist
+      properties:
+        CFBundleDisplayName: TaoPlayer
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        # Keeps playing with the screen locked and in CarPlay
+        UIBackgroundModes:
+          - audio
+        # The Documents folder shows in the Files app and in Finder: that is where music goes
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        # Compose Multiplatform: allow 120 Hz on ProMotion iPhones
+        CADisableMinimumFrameDurationOnPhone: true
+        ITSAppUsesNonExemptEncryption: false
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: true
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Phone
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate
+            CPTemplateApplicationSceneSessionRoleApplication:
+              - UISceneConfigurationName: CarPlay
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).CarPlaySceneDelegate
+
+schemes:
+  TaoPlayer:
+    build:
+      targets:
+        TaoPlayer: all
+    run:
+      config: Debug
+    archive:
+      config: Release
