@@ -55,9 +55,13 @@ for the modules and the extension points, and [docs/IOS.md](docs/IOS.md) for the
 
 The iOS preview plays the music you copy into TaoPlayer's folder in the Files app (MP3, AAC, ALAC,
 FLAC, WAV and more, decoded by iOS), with lock screen and Control Center controls and the shared
-player stage. Not there yet: builds for real iPhones and the App Store, CarPlay on a real car
-(it needs Apple's CarPlay audio permission; it can be tried in the simulator), the aurora on iOS
-(a Metal renderer is planned), and APE / WMA, which need FFmpeg.
+player stage. Not there yet: CarPlay in a real car (it needs Apple's CarPlay audio permission; it
+can be tried in the simulator) and the aurora on iOS (a Metal renderer is planned). The iOS app
+does not include FFmpeg, so APE and WMA files are skipped there; FLAC and ALAC need no FFmpeg on
+iOS.
+
+The open-source edition is published here on GitHub as source code. It is not distributed through
+the App Store; build it with Xcode and run it on your own iPhone ([how](docs/IOS.md#82-iphone)).
 
 ### Why there is no aurora on the Android Auto car screen
 
@@ -83,9 +87,10 @@ the Android SDK with platform 37, and NDK 28.2.13676358.
 Install `apps/reference/build/outputs/apk/debug/reference-debug.apk` on an AAOS emulator or head
 unit. The app id is `com.yantaodi.taoplayer.oss`. The phone app,
 `apps/mobile/build/outputs/apk/debug/mobile-debug.apk` (`com.yantaodi.taoplayer.oss.mobile`), runs
-on a phone and in Android Auto. Signed release APKs are attached to the
-[GitHub releases](https://github.com/GuanTao/TaoPlayer-OSS/releases); 1.0.0 has the AAOS app, the
-phone app comes with the next release.
+on a phone and in Android Auto. The [GitHub releases](https://github.com/GuanTao/TaoPlayer-OSS/releases)
+carry ready-built APKs: 1.0.0 is a developer test release of the AAOS app, signed with a debug key
+(install it on test devices; a release-signed build comes with a later version). The phone app
+comes with the next release.
 
 The iOS app needs a Mac with Xcode, a JDK 17 or newer and [XcodeGen](https://github.com/yonaskolb/XcodeGen):
 
@@ -93,7 +98,8 @@ The iOS app needs a Mac with Xcode, a JDK 17 or newer and [XcodeGen](https://git
 apps/ios/build.sh all                            # Kotlin tests on the simulator, then build and launch the app
 ```
 
-`apps/ios/build.sh` also takes `test`, `build` or `run`; see [docs/IOS.md](docs/IOS.md#8-building-and-testing).
+`apps/ios/build.sh` also takes `test`, `build`, `run` and `uitest`, and builds, tests and installs on a
+connected iPhone (`device`, `device-test`); see [docs/IOS.md](docs/IOS.md#8-building-and-testing).
 
 ## Regression
 
