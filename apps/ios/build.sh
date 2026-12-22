@@ -8,14 +8,22 @@
 #   apps/ios/build.sh build     generate the Xcode project and build the app for the simulator
 #   apps/ios/build.sh run       build, install and launch it on a booted simulator
 #   apps/ios/build.sh all       test, then run
+#   apps/ios/build.sh uitest    XCUITest smoke tests on the simulator
 #
-# SIMULATOR picks the device (default: the booted iPhone, else the first available one).
-# Needs Xcode, a JDK 17+ and XcodeGen.
+# On an iPhone connected by cable (or paired for network use); see docs/IOS.md, section 8.2:
+#
+#   apps/ios/build.sh device        build, install and launch the app on the iPhone
+#   apps/ios/build.sh device-test   XCUITest smoke tests on the iPhone
+#   apps/ios/build.sh music DIR     copy the audio files in DIR into the app's folder on the iPhone
+#
+# SIMULATOR picks the simulator (default: the booted iPhone, else the first available one).
+# DEVICE picks the iPhone by name or UDID (default: the first connected one).
+# Needs Xcode, a JDK 17+ and XcodeGen; device builds need DEVELOPMENT_TEAM in Config/Local.xcconfig.
 set -eu
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 IOS="$ROOT/apps/ios"
-BUNDLE_ID="com.yantaodi.taoplayer.oss"
+BUNDLE_ID="${TAO_BUNDLE_ID:-com.yantaodi.taoplayer.oss}"
 DERIVED="$IOS/build/DerivedData"
 
 need() {
@@ -45,15 +53,96 @@ pick_simulator() {
     echo "Simulator: $SIMULATOR ($UDID)"
 }
 
+# Sets DEVICE_ID, the UDID of the iPhone to use. DEVICE may name it (name or UDID); otherwise the
+# first iOS device that devicectl lists.
+pick_device() {
+    [ -z "${DEVICE_ID:-}" ] || return 0
+    json="$(mktemp)"
+    xcrun devicectl list devices --json-output "$json" >/dev/null
+    DEVICE_ID="$(/usr/bin/python3 - "$json" "${DEVICE:-}" <<'PY'
+import json, sys
+wanted = sys.argv[2]
+for d in json.load(open(sys.argv[1])).get("result", {}).get("devices", []):
+    hw = d.get("hardwareProperties", {})
+    name = d.get("deviceProperties", {}).get("name", "")
+    if hw.get("platform") != "iOS":
+        continue
+    if wanted and wanted not in (name, hw.get("udid"), d.get("identifier")):
+        continue
+    print(hw.get("udid", ""))
+    break
+PY
+)"
+    rm -f "$json"
+    [ -n "$DEVICE_ID" ] || {
+        echo "No iPhone found${DEVICE:+ named '$DEVICE'}. Connect it by cable, unlock it and tap Trust." >&2
+        exit 1
+    }
+    echo "iPhone: ${DEVICE:-first connected} ($DEVICE_ID)"
+}
+
+need_team() {
+    grep -qs '^ *DEVELOPMENT_TEAM *=' "$IOS/Config/Local.xcconfig" || {
+        echo "Put 'DEVELOPMENT_TEAM = <team id>' in apps/ios/Config/Local.xcconfig (docs/IOS.md, 8.2)" >&2
+        exit 1
+    }
+}
+
+generate_project() {
+    need xcodegen "install it with 'brew install xcodegen'"
+    need xcodebuild "install Xcode"
+    (cd "$IOS" && xcodegen generate)
+}
+
+# xcodebuild on the iPhone; -allowProvisioning* let automatic signing create the profile and
+# register the device from the command line (the Apple account must be added in Xcode once).
+xcodebuild_device() {
+    xcodebuild -project "$IOS/TaoPlayer.xcodeproj" -scheme TaoPlayer -configuration Debug \
+        -destination "platform=iOS,id=$DEVICE_ID" -derivedDataPath "$DERIVED" \
+        -allowProvisioningUpdates -allowProvisioningDeviceRegistration "$@"
+}
+
+run_device() {
+    need_team
+    pick_device
+    generate_project
+    xcodebuild_device build
+    xcrun devicectl device install app --device "$DEVICE_ID" "$DERIVED/Build/Products/Debug-iphoneos/TaoPlayer.app"
+    xcrun devicectl device process launch --device "$DEVICE_ID" "$BUNDLE_ID"
+}
+
+device_tests() {
+    need_team
+    pick_device
+    generate_project
+    xcodebuild_device test
+}
+
+copy_music() {
+    dir="${1:?usage: $0 music DIR}"
+    pick_device
+    for f in "$dir"/*; do
+        [ -f "$f" ] || continue
+        xcrun devicectl device copy to --device "$DEVICE_ID" --domain-type appDataContainer \
+            --domain-identifier "$BUNDLE_ID" --source "$f" --destination "Documents/$(basename "$f")"
+    done
+    echo "Copied. Tap rescan in the app's library drawer."
+}
+
+simulator_ui_tests() {
+    pick_simulator
+    generate_project
+    xcodebuild -project "$IOS/TaoPlayer.xcodeproj" -scheme TaoPlayer -configuration Debug \
+        -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$DERIVED" test
+}
+
 kotlin_tests() {
     (cd "$ROOT" && ./gradlew --console=plain iosSimulatorArm64Test)
 }
 
 build_app() {
-    need xcodegen "install it with 'brew install xcodegen'"
-    need xcodebuild "install Xcode"
     pick_simulator
-    (cd "$IOS" && xcodegen generate)
+    generate_project
     xcodebuild -project "$IOS/TaoPlayer.xcodeproj" -scheme TaoPlayer -configuration Debug \
         -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$DERIVED" build
 }
@@ -76,5 +165,9 @@ case "${1:-all}" in
     build) build_app ;;
     run) run_app ;;
     all) kotlin_tests; run_app ;;
-    *) echo "usage: $0 [test|build|run|all]" >&2; exit 2 ;;
+    uitest) simulator_ui_tests ;;
+    device) run_device ;;
+    device-test) device_tests ;;
+    music) copy_music "${2:-}" ;;
+    *) echo "usage: $0 [test|build|run|all|uitest|device|device-test|music DIR]" >&2; exit 2 ;;
 esac

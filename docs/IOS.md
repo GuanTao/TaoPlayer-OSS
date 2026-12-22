@@ -1,7 +1,11 @@
 # TaoPlayer for iOS: technical design
 
-Status: draft for review (milestone I1, the project skeleton). Nothing in `apps/ios` has been built
-on a Mac yet; see [Building and testing](#8-building-and-testing).
+Status: preview (milestone I1). The app builds on a Mac and runs in the iOS simulator; it has not
+been run on an iPhone yet. See [Building and testing](#8-building-and-testing).
+
+Distribution: this open-source edition is published as source code on GitHub only. It is not
+distributed through the App Store or TestFlight; anyone can build it and run it on their own iPhone
+(section 8.2).
 
 ## 1. Goal and scope
 
@@ -19,8 +23,9 @@ In scope for the first release (I1 to I3):
 - The shared stage UI (Compose Multiplatform) with a static backdrop, then the aurora on Metal (I3).
 - CarPlay: folders / all tracks / genres tabs and the system Now Playing screen.
 
-Out of scope for the first release: the Apple Music library (DRM tracks cannot be decoded by the
-app), APE and WMA (need FFmpeg, see section 6), streaming, iPad layouts, a watch app.
+Out of scope: App Store and TestFlight distribution (the open-source edition ships as source on
+GitHub), APE and WMA (no FFmpeg on iOS, see section 6), and for the first release the Apple Music
+library (DRM tracks cannot be decoded by the app), streaming, iPad layouts and a watch app.
 
 ## 2. Approach: Kotlin Multiplatform core, thin Swift shell
 
@@ -91,8 +96,8 @@ Additions to the shared modules in I1:
 
 Why `AVAudioEngine` and not `AVQueuePlayer`: the visualizer needs the decoded PCM. A tap on the
 main mixer (`installTapOnBus`) gives it in a few lines, where `AVPlayer` would need an
-`MTAudioProcessingTap` per item. The engine also lets a later FFmpeg decoder feed PCM buffers into
-the same node (section 6). The cost is that queueing, gapless handover and seeking are ours;
+`MTAudioProcessingTap` per item. The engine also plays PCM buffers the app makes itself (the demo
+synthesizer, milestone I2). The cost is that queueing, gapless handover and seeking are ours;
 gapless (scheduling the next file before the current one ends) is milestone I3.
 
 ### 4.2 System integration
@@ -133,20 +138,14 @@ come from file names and an empty Documents folder shows an empty library.
 
 ## 6. Codecs and licensing
 
-FLAC and ALAC are decoded by iOS itself, so the first release needs no FFmpeg. APE and WMA are the
-only formats on the Android list that iOS cannot decode.
+FLAC and ALAC are decoded by iOS itself. APE and WMA are the only formats on the Android list that
+iOS cannot decode, and they would need FFmpeg.
 
-FFmpeg on iOS is possible (an `xcframework` built with only LGPL components, like
-`codec/ffmpeg-android`), but the App Store is the open question. The LGPL 2.1 lets users replace the
-library, and the App Store's terms restrict what users may do with an app; the Free Software
-Foundation and others consider the two hard to reconcile, while LGPL apps such as VLC are on the
-App Store. TaoPlayer's position is stronger than most because the whole app is open source and
-anyone can rebuild it with a modified FFmpeg, but this is a legal judgment, not a technical one.
-
-Proposal: ship I1 to I3 without FFmpeg (APE and WMA files are skipped with the usual "skipped bad
-file" notice), and decide on FFmpeg before milestone I4. If it is added, it goes in a separate
-`codec/ffmpeg-ios` module under the LGPL with the same notices as the Android module, decodes into
-`AVAudioPCMBuffer`s for the same player node, and the app's license screen lists it.
+Decision: **the iOS app does not include FFmpeg.** APE and WMA files are listed and then skipped
+with the usual "skipped a track that could not be decoded" notice. This keeps the iOS app free of
+LGPL code and of the question of how the LGPL's relinking terms apply to an iOS binary. Users with
+APE or WMA files can convert them to FLAC or ALAC without loss. The Android apps keep their FFmpeg
+module (`codec/ffmpeg-android`).
 
 The rest of the iOS code is Apache 2.0 with the usual header. Its libraries (Compose
 Multiplatform, kotlinx, androidx.sqlite) are Apache 2.0, and the SQLite that the bundled driver
@@ -179,38 +178,65 @@ Requirements on the Mac: Xcode 16 or newer with an iOS simulator runtime, a JDK 
 Gradle (Gradle provisions the JDK the build runs on), and [XcodeGen](https://github.com/yonaskolb/XcodeGen)
 to generate the Xcode project from `apps/ios/project.yml` (the `.xcodeproj` is not committed).
 
-```sh
-# From the repository root
-./gradlew iosSimulatorArm64Test                        # every common test, on the iOS simulator
-./gradlew :apps:ios-shared:linkDebugFrameworkIosSimulatorArm64   # links TaoShared.framework
+`apps/ios/build.sh` runs every step below:
 
-cd apps/ios
-xcodegen generate                                      # writes TaoPlayer.xcodeproj
-xcodebuild -project TaoPlayer.xcodeproj -scheme TaoPlayer \
-  -destination 'platform=iOS Simulator,name=iPhone 16' -configuration Debug build
-```
+| Command | What it does |
+|---|---|
+| `build.sh test` | Every common Kotlin test, on the iOS simulator (`./gradlew iosSimulatorArm64Test`) |
+| `build.sh build` | Generates the Xcode project and builds the app for the simulator |
+| `build.sh run` | Builds, installs and launches the app on a simulator |
+| `build.sh all` | `test`, then `run` |
+| `build.sh uitest` | The XCUITest smoke tests (`apps/ios/TaoPlayerUITests`) on the simulator |
+| `build.sh device` | Builds, installs and launches the app on a connected iPhone |
+| `build.sh device-test` | The XCUITest smoke tests on a connected iPhone |
+| `build.sh music DIR` | Copies the audio files in `DIR` into the app's folder on the iPhone |
 
-`apps/ios/build.sh` runs these steps (`test`, `build`, `run` or `all`, which also installs and
-launches the app on a booted simulator).
+`SIMULATOR` and `DEVICE` pick the simulator or the iPhone by name (or UDID). The Xcode build runs
+Gradle itself (`embedAndSignAppleFrameworkForXcode` in a pre-build script), so after
+`xcodegen generate` the app can also be built and run from Xcode.
 
-The Xcode build runs Gradle itself (`embedAndSignAppleFrameworkForXcode` in a pre-build script),
-so after `xcodegen generate` the app can also be built and run from Xcode. To put test music into
-the simulator's Documents folder:
+### 8.1 Simulator
 
-```sh
-xcrun simctl boot 'iPhone 16'; open -a Simulator
-xcrun simctl install booted <path to TaoPlayer.app from the build>
-cp music/*.mp3 "$(xcrun simctl get_app_container booted com.yantaodi.taoplayer.oss data)/Documents/"
-xcrun simctl launch booted com.yantaodi.taoplayer.oss
-```
+`build.sh run` prints the app's Documents folder in the simulator; copy test music there and tap
+rescan in the library drawer.
 
-For a device, put the Apple developer team in `apps/ios/Config/Local.xcconfig` (not committed):
+### 8.2 iPhone
 
-```
-DEVELOPMENT_TEAM = <team id>
-```
+An iPhone connected to the Mac can be built for, tested and driven from the command line, so the
+tests run without anyone at the Mac: `build.sh device` installs and launches the app,
+`build.sh device-test` runs the XCUITest suite on the phone, and `build.sh music DIR` fills its
+library (`xcrun devicectl`). After the one-time setup below, none of these asks for a click.
 
-Checks for the first run, in the simulator and then on an iPhone:
+One-time setup, done by the owner of the phone and of the Apple account:
+
+1. **Apple account in Xcode:** Xcode > Settings > Accounts, add the Apple ID. A free Apple ID gives
+   a Personal Team that can sign for your own devices; a paid developer account works the same way
+   without the limits below.
+2. **Team id:** put it in `apps/ios/Config/Local.xcconfig` (not committed):
+   `DEVELOPMENT_TEAM = <team id>`. With a Personal Team that cannot register
+   `com.yantaodi.taoplayer.oss`, also set `TAO_BUNDLE_ID = <your own reverse-domain id>`.
+3. **Trust the Mac:** connect the iPhone by cable, unlock it and tap Trust, then enter the passcode.
+4. **Developer Mode** (iOS 16 and newer): Settings > Privacy & Security > Developer Mode, turn it on;
+   the iPhone restarts and asks to confirm. The setting appears after the iPhone has been connected
+   to Xcode once.
+5. **Trust the developer** (Personal Team only): after the first install, Settings > General >
+   VPN & Device Management, tap the developer certificate and Trust.
+
+After that the phone can stay connected by cable, or be paired for network use in Xcode's Devices
+window (Connect via network) and stay on the same Wi-Fi. Keep it unlocked while UI tests run, and
+set Auto-Lock to Never for long runs.
+
+Limits of a free Personal Team: the signing profile lasts 7 days (the next `build.sh device`
+renews it), at most 3 of your own apps on a device, and no CarPlay entitlement, so CarPlay stays a
+simulator test.
+
+The XCUITest suite is a smoke test: it launches the app in English, checks that the Play, Next and
+Library controls are there, taps Play on an empty library and brings the app back from the
+background. The checks below that need ears or a car are still done by hand.
+
+### 8.3 Checks for a first run
+
+In the simulator and then on an iPhone:
 
 1. The app starts on the stage with an empty library and the "add music in the Files app" status.
 2. After copying files into Documents and tapping rescan, the library drawer lists them; tapping a
@@ -219,19 +245,26 @@ Checks for the first run, in the simulator and then on an iPhone:
 4. A call or Siri interrupts and resumes playback; unplugging headphones pauses.
 5. Simulator CarPlay window: the three tabs list the library, a track plays and Now Playing shows it.
 6. A file that iOS cannot decode (APE, WMA) is skipped with the notice.
+7. On a narrow iPhone in portrait, the HUD shows the whole "No track selected" (two lines if needed).
 
 ## 9. Milestones
 
 | | What | Needs a Mac |
 |---|---|---|
-| I1 | This skeleton: modules, Xcode project, engine, Documents source, stage host, Now Playing, CarPlay tabs | Build and first run |
+| I1 | Skeleton: modules, Xcode project, engine, Documents source, stage host, Now Playing, CarPlay tabs | Done: builds, runs in the simulator |
 | I2 | Tags and artwork, picked folders (USB drives through Files), demo tracks shared, settings persisted (DataStore), Chinese strings, license screen | Run |
-| I3 | Aurora on Metal (`StageRenderView` iOS actual), gapless playback | Run, performance on device |
-| I4 | FFmpeg decision (APE / WMA), CarPlay entitlement on device, TestFlight, README "iOS: supported" | Device, App Store Connect |
+| I3 | Aurora on Metal (`StageRenderView` iOS actual), gapless playback | Run, performance on an iPhone |
+| I4 | CarPlay on a real car (needs Apple's CarPlay audio entitlement), README "iOS: supported" | iPhone, car |
 
-## 10. Decisions for the maintainer
+## 10. Decisions
 
-1. **FFmpeg and the App Store** (section 6): ship the first release without FFmpeg, and decide before I4.
-2. **Apple developer account**: the bundle id (`com.yantaodi.taoplayer.oss`, the Android app id) and
-   the team for device builds; the CarPlay audio entitlement is requested by the account holder.
-3. **Minimum iOS version**: iOS 16 (every iPhone since the XS / XR).
+Decided:
+
+1. **No FFmpeg on iOS** (section 6).
+2. **GitHub only:** the open-source edition is not distributed through the App Store or TestFlight.
+3. **Minimum iOS version:** iOS 16 (every iPhone since the XS / XR).
+
+Open:
+
+1. **Apple developer team** for iPhone builds (section 8.2). The CarPlay audio entitlement is
+   requested by the account holder when CarPlay on a real car is wanted.

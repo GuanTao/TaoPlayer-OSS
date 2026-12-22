@@ -941,12 +941,18 @@ private fun BottomPlaybackHud(
                         )
                         Spacer(Modifier.width(12.dp * u))
                         Column(modifier = Modifier.weight(1f)) {
+                            // On a phone in portrait the title column is only about 130dp wide
+                            // next to the artwork and the shuffle / repeat buttons: one line cut
+                            // even "No track selected" short, so narrow HUDs give it two lines
+                            val narrow = u < 1f
+                            val titleSize = 24 * u.coerceAtLeast(if (narrow) 0.75f else 0.85f)
                             Text(
                                 text = track?.displayTitle ?: stringResource(Res.string.no_track),
                                 color = Color.White,
-                                fontSize = (24 * u.coerceAtLeast(0.85f)).sp,
+                                fontSize = titleSize.sp,
+                                lineHeight = (titleSize * 1.15f).sp,
                                 fontWeight = FontWeight.Bold,
-                                maxLines = 1,
+                                maxLines = if (narrow) 2 else 1,
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(

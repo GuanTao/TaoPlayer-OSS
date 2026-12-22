@@ -27,7 +27,8 @@ targets:
       Release: Config/TaoPlayer.xcconfig
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.yantaodi.taoplayer.oss
+        # TAO_BUNDLE_ID comes from Config/TaoPlayer.xcconfig (Local.xcconfig may override it)
+        PRODUCT_BUNDLE_IDENTIFIER: $(TAO_BUNDLE_ID)
         PRODUCT_NAME: TaoPlayer
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: "1"
@@ -89,11 +90,35 @@ targets:
               - UISceneConfigurationName: CarPlay
                 UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).CarPlaySceneDelegate
 
+  # XCUITest smoke tests, on a simulator or a connected iPhone (build.sh uitest | device-test)
+  TaoPlayerUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: TaoPlayerUITests
+    dependencies:
+      - target: TaoPlayer
+    configFiles:
+      Debug: Config/TaoPlayer.xcconfig
+      Release: Config/TaoPlayer.xcconfig
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(TAO_BUNDLE_ID).uitests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+
 schemes:
   TaoPlayer:
     build:
       targets:
         TaoPlayer: all
+        TaoPlayerUITests: [test]
+    test:
+      config: Debug
+      targets:
+        - TaoPlayerUITests
     run:
       config: Debug
     archive:
